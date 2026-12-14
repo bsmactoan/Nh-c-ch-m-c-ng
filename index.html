@@ -1,1450 +1,796 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Nhắc Chấm Công AI - Trợ Lý Điểm Danh Hàng Ngày</title>
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts: Inter -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <!-- Lucide Icons -->
-    <script src="https://unpkg.com/lucide@latest"></script>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Inter', 'sans-serif'],
-                    },
-                    colors: {
-                        brand: {
-                            50: '#eef2ff',
-                            100: '#e0e7ff',
-                            500: '#6366f1',
-                            600: '#4f46e5',
-                            700: '#4338ca',
-                            900: '#312e81',
-                        }
-                    }
-                }
-            }
-        }
-    </script>
-    <style>
-        /* Tùy chỉnh thanh cuộn tinh tế */
-        ::-webkit-scrollbar {
-            width: 6px;
-            height: 6px;
-        }
-        ::-webkit-scrollbar-track {
-            background: #f1f5f9;
-            border-radius: 8px;
-        }
-        ::-webkit-scrollbar-thumb {
-            background: #cbd5e1;
-            border-radius: 8px;
-        }
-        ::-webkit-scrollbar-thumb:hover {
-            background: #94a3b8;
-        }
-        @keyframes pulse-ring {
-            0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); }
-            70% { transform: scale(1); box-shadow: 0 0 0 18px rgba(239, 68, 68, 0); }
-            100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
-        }
-        .alarm-pulse {
-            animation: pulse-ring 1.5s infinite;
-        }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f766e" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <title>Nhắc Chấm Công Thông Minh</title>
+  <style>
+    :root {
+      --primary: #0f766e;
+      --primary-dark: #115e59;
+      --primary-light: #ccfbf1;
+      --accent: #d97706;
+      --danger: #dc2626;
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body {
+      margin: 0;
+      padding: 16px;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .container {
+      max-width: 720px;
+      margin: 0 auto 48px auto;
+    }
+    header {
+      background: linear-gradient(135deg, #0f766e, #0d9488);
+      color: #fff;
+      padding: 20px;
+      border-radius: var(--radius);
+      margin-bottom: 16px;
+      box-shadow: 0 4px 14px rgba(15, 118, 110, 0.2);
+    }
+    header h1 { margin: 0 0 4px 0; font-size: 1.35rem; }
+    header p { margin: 0; font-size: 0.9rem; opacity: 0.92; }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 16px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.03);
+    }
+    .card h2 {
+      margin: 0 0 12px 0;
+      font-size: 1.05rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: var(--primary-dark);
+    }
+    label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: #334155;
+    }
+    input[type="text"], input[type="password"], input[type="date"], input[type="time"], select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      background: #fff;
+      color: var(--text);
+    }
+    input:focus { outline: 2px solid var(--primary); border-color: transparent; }
+
+    .row { display: flex; gap: 8px; align-items: center; }
+    .row > * { flex: 1; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 16px;
+      border: none;
+      border-radius: 10px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.15s;
+      white-space: nowrap;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-primary:disabled { background: #94a3b8; cursor: not-allowed; }
+    .btn-outline { background: #fff; color: var(--text); border: 1px solid #cbd5e1; }
+    .btn-accent { background: var(--accent); color: #fff; }
+    .btn-danger { background: #fee2e2; color: var(--danger); }
+    .btn-sm { padding: 6px 10px; font-size: 0.82rem; border-radius: 8px; }
+
+    .hint { font-size: 0.8rem; color: var(--muted); margin-top: 6px; }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 600;
+    }
+    .badge-ok { background: #dcfce7; color: #166534; }
+    .badge-warn { background: #fef3c7; color: #92400e; }
+
+    .countdown-box {
+      background: #f0fdfa;
+      border: 1px solid #99f6e4;
+      border-radius: 12px;
+      padding: 14px;
+      text-align: center;
+      margin-bottom: 12px;
+    }
+    .countdown-time {
+      font-size: 1.85rem;
+      font-weight: 800;
+      color: var(--primary-dark);
+      font-variant-numeric: tabular-nums;
+      margin: 4px 0;
+    }
+
+    .shift-codes {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .code-chip {
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 4px 8px;
+      font-size: 0.82rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .code-chip button {
+      border: none;
+      background: none;
+      color: var(--danger);
+      font-weight: bold;
+      cursor: pointer;
+      padding: 0 2px;
+    }
+
+    .preview-img {
+      max-width: 100%;
+      max-height: 240px;
+      border-radius: 10px;
+      margin-top: 10px;
+      display: none;
+      border: 1px solid var(--border);
+    }
+
+    .shift-item {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+      background: #fff;
+    }
+    .shift-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+    .alarm-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .alarm-tag {
+      font-size: 0.78rem;
+      padding: 4px 8px;
+      border-radius: 8px;
+      background: #f1f5f9;
+      color: #334155;
+      font-variant-numeric: tabular-nums;
+    }
+    .alarm-tag.in { background: #e0f2fe; color: #0369a1; }
+    .alarm-tag.out { background: #fef3c7; color: #92400e; }
+    .alarm-tag.passed { opacity: 0.45; text-decoration: line-through; }
+
+    .status-msg {
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 0.86rem;
+      margin-top: 10px;
+      display: none;
+      word-break: break-word;
+    }
+    .status-error { background: #fee2e2; color: #991b1b; border: 1px solid #fecaca; }
+    .status-success { background: #dcfce7; color: #166534; border: 1px solid #bbf7d0; }
+
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 9999;
+    }
+    .modal-card {
+      background: #fff;
+      border-radius: 16px;
+      padding: 24px;
+      max-width: 380px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+    }
+    .modal-card h3 { margin: 0 0 8px 0; color: var(--danger); font-size: 1.3rem; }
+  </style>
 </head>
-<body class="bg-slate-50 text-slate-800 font-sans min-h-screen flex flex-col">
-
-    <!-- Thanh điều hướng trên cùng (Header) -->
-    <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-3">
-            <div class="flex items-center gap-3">
-                <div class="bg-brand-600 text-white p-2.5 rounded-xl shadow-md shadow-brand-500/20">
-                    <i data-lucide="alarm-clock-check" class="w-6 h-6"></i>
-                </div>
-                <div>
-                    <h1 class="text-lg sm:text-xl font-bold text-slate-900 tracking-tight">Nhắc Chấm Công AI</h1>
-                    <p class="text-xs text-slate-500 hidden sm:block">Tự động đọc lịch từ ảnh & báo thức 4 mốc vào/ra ca</p>
-                </div>
-            </div>
-
-            <!-- Đồng hồ thời gian thực & Nút điều khiển nhanh -->
-            <div class="flex items-center gap-2 sm:gap-3">
-                <div class="bg-slate-100 px-3 py-1.5 rounded-xl border border-slate-200 flex items-center gap-2">
-                    <i data-lucide="clock" class="w-4 h-4 text-brand-600"></i>
-                    <div class="text-right">
-                        <div id="live-clock" class="text-sm sm:text-base font-bold text-slate-900 tabular-nums leading-none">--:--:--</div>
-                        <div id="live-date" class="text-[11px] text-slate-500 mt-0.5">--/--/----</div>
-                    </div>
-                </div>
-
-                <button onclick="requestNotificationPermission()" id="btn-notif-perm" title="Bật thông báo trình duyệt"
-                    class="p-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 transition flex items-center gap-1.5 text-xs font-medium">
-                    <i data-lucide="bell" class="w-4 h-4 text-amber-500"></i>
-                    <span class="hidden md:inline" id="notif-status-text">Bật thông báo</span>
-                </button>
-
-                <button onclick="triggerTestAlarm()"
-                    class="px-3 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-semibold text-xs sm:text-sm shadow-sm transition flex items-center gap-1.5">
-                    <i data-lucide="volume-2" class="w-4 h-4"></i>
-                    <span>Test chuông</span>
-                </button>
-            </div>
-        </div>
+<body>
+  <div class="container">
+    <header>
+      <h1>Nhắc Chấm Công Hàng Ngày</h1>
+      <p>Nhắc tự động -10p, -5p đầu ca &amp; +5p, +10p cuối ca từ ảnh lịch làm việc</p>
     </header>
 
-    <!-- Thông báo Toast (Thay thế alert) -->
-    <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
-
-    <!-- Nội dung chính -->
-    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
-
-        <!-- Banner Đếm Ngược Mốc Nhắc Nhở Tiếp Theo -->
-        <section class="bg-gradient-to-r from-brand-700 via-brand-600 to-indigo-600 rounded-2xl p-5 sm:p-6 text-white shadow-lg relative overflow-hidden">
-            <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-                <div class="space-y-1.5">
-                    <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/15 text-xs font-semibold backdrop-blur-sm">
-                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
-                        <span>TRẠNG THÁI GIÁM SÁT THỜI GIAN THỰC</span>
-                    </div>
-                    <h2 id="next-reminder-title" class="text-xl sm:text-2xl font-bold">Đang chờ lịch làm việc của bạn...</h2>
-                    <p id="next-reminder-desc" class="text-indigo-100 text-sm">Hãy tải ảnh lịch làm việc tuần này hoặc dùng dữ liệu mẫu để bắt đầu nhắc chấm công.</p>
-                </div>
-
-                <div class="flex flex-wrap items-center gap-3">
-                    <div class="bg-slate-900/30 backdrop-blur-md border border-white/15 rounded-2xl px-5 py-3 text-center min-w-[160px]">
-                        <div class="text-[11px] uppercase tracking-wider text-indigo-200 font-semibold">Đếm ngược tới mốc kế</div>
-                        <div id="countdown-timer" class="text-2xl sm:text-3xl font-extrabold tabular-nums tracking-tight mt-0.5">--:--:--</div>
-                    </div>
-
-                    <button onclick="exportToICS()"
-                        class="px-4 py-3.5 rounded-2xl bg-white text-brand-700 hover:bg-indigo-50 font-bold text-xs sm:text-sm shadow-md transition flex items-center gap-2">
-                        <i data-lucide="calendar-plus" class="w-4 h-4"></i>
-                        <span>Xuất lịch (.ics)</span>
-                    </button>
-                </div>
-            </div>
-        </section>
-
-        <!-- Lưới 2 cột chính: Bên trái (Cấu hình & Tải ảnh AI) | Bên phải (Danh sách ca & 4 mốc nhắc nhở) -->
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-
-            <!-- CỘT TRÁI (5 cột trên Desktop): Cấu hình nhân viên, Quy ước ca & Tải ảnh AI -->
-            <div class="lg:col-span-5 space-y-6">
-
-                <!-- 1. Cấu hình nhân viên & Quy ước mã ca -->
-                <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
-                    <div class="flex items-center justify-between">
-                        <h3 class="font-bold text-slate-900 flex items-center gap-2 text-base">
-                            <i data-lucide="user-cog" class="w-5 h-5 text-brand-600"></i>
-                            <span>1. Cấu hình Nhân viên & Mã ca</span>
-                        </h3>
-                        <button onclick="toggleShiftConfigModal()" class="text-xs font-semibold text-brand-600 hover:text-brand-700 flex items-center gap-1 bg-brand-50 px-2.5 py-1.5 rounded-lg">
-                            <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i>
-                            <span>Sửa mã ca</span>
-                        </button>
-                    </div>
-
-                    <div>
-                        <label for="employee-name" class="block text-xs font-semibold text-slate-700 mb-1.5">
-                            Tên nhân viên cần tìm trên ảnh lịch <span class="text-rose-500">*</span>
-                        </label>
-                        <div class="relative">
-                            <input type="text" id="employee-name" placeholder="Ví dụ: Nguyễn Văn A"
-                                onchange="saveSettings()"
-                                class="w-full pl-9 pr-3 py-2.5 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none transition font-medium">
-                            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-3"></i>
-                        </div>
-                        <p class="text-[11px] text-slate-500 mt-1">AI sẽ tìm đúng dòng hoặc cột chứa tên này trên bảng lịch làm việc.</p>
-                    </div>
-
-                    <!-- Tóm tắt bảng quy ước ca đang áp dụng -->
-                    <div class="bg-slate-50 rounded-xl p-3 border border-slate-200/80">
-                        <div class="text-xs font-semibold text-slate-700 mb-2 flex items-center justify-between">
-                            <span>Quy ước mã ca áp dụng:</span>
-                            <span class="text-[11px] text-slate-500" id="shift-code-count">0 mã</span>
-                        </div>
-                        <div id="shift-codes-preview" class="flex flex-wrap gap-1.5">
-                            <!-- Render bằng JS -->
-                        </div>
-                    </div>
-                </div>
-
-                <!-- 2. Tải ảnh lịch làm việc hàng tuần & AI Trích xuất -->
-                <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
-                    <div class="flex items-center justify-between flex-wrap gap-2">
-                        <h3 class="font-bold text-slate-900 flex items-center gap-2 text-base">
-                            <i data-lucide="image-plus" class="w-5 h-5 text-brand-600"></i>
-                            <span>2. Tải ảnh lịch làm việc tuần</span>
-                        </h3>
-                        <button onclick="loadSampleScheduleImageAndData()"
-                            class="text-xs font-semibold bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200 px-2.5 py-1.5 rounded-lg transition flex items-center gap-1">
-                            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
-                            <span>Nạp ảnh & lịch mẫu</span>
-                        </button>
-                    </div>
-
-                    <!-- Ngày bắt đầu tuần (tùy chọn hỗ trợ AI xác định đúng ngày) -->
-                    <div>
-                        <label for="week-start-date" class="block text-xs font-semibold text-slate-700 mb-1">
-                            Ngày Thứ 2 đầu tuần của lịch (Giúp AI định vị ngày chuẩn xác)
-                        </label>
-                        <input type="date" id="week-start-date" onchange="saveSettings()"
-                            class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:ring-2 focus:ring-brand-500 outline-none">
-                    </div>
-
-                    <!-- Vùng kéo thả / chọn ảnh -->
-                    <div id="drop-zone" onclick="document.getElementById('schedule-file-input').click()"
-                        class="border-2 border-dashed border-slate-300 hover:border-brand-500 bg-slate-50 hover:bg-brand-50/40 rounded-2xl p-5 text-center cursor-pointer transition relative group">
-                        <input type="file" id="schedule-file-input" accept="image/png, image/jpeg, image/webp" class="hidden" onchange="handleImageUpload(event)">
-                        
-                        <div id="upload-placeholder" class="space-y-2 py-3">
-                            <div class="w-12 h-12 rounded-2xl bg-brand-100 text-brand-600 flex items-center justify-center mx-auto group-hover:scale-105 transition">
-                                <i data-lucide="upload-cloud" class="w-6 h-6"></i>
-                            </div>
-                            <div class="text-sm font-semibold text-slate-800">Nhấn để chọn ảnh hoặc kéo thả vào đây</div>
-                            <div class="text-xs text-slate-500">Hỗ trợ PNG, JPG, WEBP (Ảnh chụp bảng phân ca Excel, Zalo, ảnh chụp màn hình)</div>
-                        </div>
-
-                        <!-- Xem trước ảnh -->
-                        <div id="image-preview-wrapper" class="hidden space-y-2">
-                            <img id="schedule-preview-img" src="" alt="Xem trước lịch làm việc" class="max-h-60 w-full object-contain rounded-xl border border-slate-200 bg-white mx-auto">
-                            <div class="text-xs text-brand-600 font-medium flex items-center justify-center gap-1">
-                                <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
-                                <span>Nhấn vào ảnh để thay đổi ảnh khác</span>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Nút chạy AI trích xuất -->
-                    <button id="btn-analyze-ai" onclick="analyzeScheduleWithGemini()"
-                        class="w-full py-3 px-4 rounded-xl bg-brand-600 hover:bg-brand-700 disabled:bg-slate-400 text-white font-bold text-sm shadow-md shadow-brand-500/20 transition flex items-center justify-center gap-2">
-                        <i data-lucide="scan-search" class="w-5 h-5"></i>
-                        <span id="btn-analyze-text">AI Nhận Diện Lịch Làm Việc Ngay</span>
-                    </button>
-                </div>
-            </div>
-
-            <!-- CỘT PHẢI (7 cột trên Desktop): Danh sách ca làm việc & 4 mốc nhắc nhở chi tiết -->
-            <div class="lg:col-span-7 space-y-6">
-
-                <!-- 3. Bảng ca làm việc trong tuần (Cho phép chỉnh sửa trực tiếp) -->
-                <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
-                    <div class="flex flex-wrap items-center justify-between gap-2">
-                        <div>
-                            <h3 class="font-bold text-slate-900 flex items-center gap-2 text-base">
-                                <i data-lucide="calendar-days" class="w-5 h-5 text-brand-600"></i>
-                                <span>3. Lịch làm việc đã nhận diện</span>
-                            </h3>
-                            <p class="text-xs text-slate-500 mt-0.5">Kiểm tra hoặc chỉnh sửa trực tiếp giờ vào/ra ca nếu cần.</p>
-                        </div>
-
-                        <div class="flex items-center gap-2">
-                            <button onclick="openAddShiftModal()"
-                                class="px-3 py-1.5 rounded-xl bg-brand-50 hover:bg-brand-100 text-brand-700 font-semibold text-xs transition flex items-center gap-1">
-                                <i data-lucide="plus" class="w-4 h-4"></i>
-                                <span>Thêm ca</span>
-                            </button>
-                            <button onclick="clearAllShifts()"
-                                class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 font-semibold text-xs transition flex items-center gap-1">
-                                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-                                <span>Xóa hết</span>
-                            </button>
-                        </div>
-                    </div>
-
-                    <!-- Bảng danh sách ca -->
-                    <div class="overflow-x-auto rounded-xl border border-slate-200">
-                        <table class="w-full text-left border-collapse text-sm">
-                            <thead>
-                                <tr class="bg-slate-50 border-b border-slate-200 text-xs font-bold text-slate-600 uppercase">
-                                    <th class="py-3 px-3">Ngày / Thứ</th>
-                                    <th class="py-3 px-3">Tên Ca</th>
-                                    <th class="py-3 px-3">Giờ Vào - Tan</th>
-                                    <th class="py-3 px-3 text-right">Thao tác</th>
-                                </tr>
-                            </thead>
-                            <tbody id="shifts-table-body" class="divide-y divide-slate-100">
-                                <!-- Render bằng JS -->
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-
-                <!-- 4. Danh sách 4 mốc nhắc nhở chấm công tự động -->
-                <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
-                    <div class="flex flex-wrap items-center justify-between gap-2">
-                        <div>
-                            <h3 class="font-bold text-slate-900 flex items-center gap-2 text-base">
-                                <i data-lucide="bell-ring" class="w-5 h-5 text-amber-500"></i>
-                                <span>4. Chi tiết 4 mốc nhắc nhở chấm công</span>
-                            </h3>
-                            <p class="text-xs text-slate-500 mt-0.5">Tự động tạo 2 lần trước khi vào ca (-10p, -5p) và 2 lần sau khi hết ca (+5p, +10p).</p>
-                        </div>
-
-                        <div class="flex items-center gap-2">
-                            <select id="reminder-filter" onchange="renderRemindersList()"
-                                class="text-xs font-semibold bg-slate-100 border border-slate-200 rounded-xl px-3 py-1.5 text-slate-700 outline-none">
-                                <option value="upcoming">Sắp tới & Hôm nay</option>
-                                <option value="all">Tất cả trong tuần</option>
-                            </select>
-                        </div>
-                    </div>
-
-                    <div id="reminders-list" class="space-y-2.5 max-h-[460px] overflow-y-auto pr-1">
-                        <!-- Render bằng JS -->
-                    </div>
-                </div>
-
-            </div>
-        </div>
-    </main>
-
-    <!-- Footer -->
-    <footer class="bg-white border-t border-slate-200 py-4 px-4 text-center text-xs text-slate-500 mt-8">
-        <p>Hệ thống Nhắc Chấm Công AI • Giữ tab trình duyệt mở để phát chuông báo thức thời gian thực hoặc nhấn <strong>Xuất lịch (.ics)</strong> để đồng bộ vào lịch điện thoại.</p>
-    </footer>
-
-    <!-- ================= MODAL BÁO THỨC CHẤM CÔNG (NỔI BẬT TOÀN MÀN HÌNH) ================= -->
-    <div id="alarm-modal" class="fixed inset-0 z-50 bg-slate-900/80 backdrop-blur-sm hidden items-center justify-center p-4">
-        <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 text-center shadow-2xl border-2 border-rose-500 relative overflow-hidden">
-            <div class="w-20 h-20 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center mx-auto mb-4 alarm-pulse">
-                <i data-lucide="bell-ring" class="w-10 h-10"></i>
-            </div>
-
-            <span id="alarm-badge" class="inline-block px-3 py-1 rounded-full bg-rose-100 text-rose-700 text-xs font-extrabold uppercase tracking-wider mb-2">
-                NHẮC NHỞ CHẤM CÔNG
-            </span>
-
-            <h2 id="alarm-modal-title" class="text-2xl font-extrabold text-slate-900 mb-2">
-                Chuẩn bị chấm công vào ca!
-            </h2>
-
-            <p id="alarm-modal-desc" class="text-sm text-slate-600 mb-5 leading-relaxed">
-                Ca Sáng (07:30 - 11:30) • Còn 5 phút nữa là đến giờ vào ca. Hãy mở app chấm công của công ty ngay!
-            </p>
-
-            <div class="bg-slate-100 rounded-2xl p-3 mb-6 text-xs text-slate-600 flex items-center justify-center gap-2 font-semibold">
-                <i data-lucide="clock" class="w-4 h-4 text-brand-600"></i>
-                <span id="alarm-modal-time">Thời gian mốc: 07:25</span>
-            </div>
-
-            <button onclick="dismissAlarm()"
-                class="w-full py-4 px-6 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-base shadow-lg shadow-emerald-600/30 transition flex items-center justify-center gap-2">
-                <i data-lucide="check-circle-2" class="w-6 h-6"></i>
-                <span>ĐÃ CHẤM CÔNG / TẮT CHUÔNG</span>
-            </button>
-        </div>
+    <!-- 1. CẤU HÌNH API KEY -->
+    <div class="card">
+      <h2>
+        <span>1. Cấu hình Gemini API Key</span>
+        <span id="keyStatusBadge" class="badge badge-warn">Chưa lưu Key</span>
+      </h2>
+      <div class="row">
+        <input type="password" id="apiKeyInput" placeholder="Dán Gemini API Key (bắt đầu bằng AIza...)" />
+        <button class="btn btn-outline btn-sm" style="flex: 0 0 auto;" onclick="toggleKeyVisibility()">Hiện</button>
+        <button class="btn btn-primary btn-sm" style="flex: 0 0 auto;" onclick="saveApiKey()">Lưu Key</button>
+      </div>
+      <div class="hint">
+        Key được lưu trực tiếp trên trình duyệt điện thoại của bạn. Lấy miễn phí tại
+        <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a>.
+      </div>
     </div>
 
-    <!-- ================= MODAL CẤU HÌNH QUY ƯỚC MÃ CA ================= -->
-    <div id="shift-config-modal" class="fixed inset-0 z-40 bg-slate-900/60 backdrop-blur-xs hidden items-center justify-center p-4">
-        <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-xl border border-slate-200 max-h-[90vh] flex flex-col">
-            <div class="flex items-center justify-between pb-3 border-b border-slate-200">
-                <h3 class="font-bold text-lg text-slate-900">Bảng quy ước mã ca làm việc</h3>
-                <button onclick="toggleShiftConfigModal()" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500">
-                    <i data-lucide="x" class="w-5 h-5"></i>
-                </button>
-            </div>
-
-            <div class="py-4 overflow-y-auto space-y-3 flex-1" id="shift-codes-editor-list">
-                <!-- Render bằng JS -->
-            </div>
-
-            <!-- Form thêm mã ca mới -->
-            <div class="pt-3 border-t border-slate-200 space-y-3">
-                <div class="text-xs font-bold text-slate-700">Thêm mã ca mới:</div>
-                <div class="grid grid-cols-12 gap-2">
-                    <input type="text" id="new-code-key" placeholder="Mã (VD: S1)" class="col-span-3 px-2.5 py-2 text-xs border border-slate-300 rounded-xl uppercase font-bold">
-                    <input type="text" id="new-code-name" placeholder="Tên ca (VD: Sáng sớm)" class="col-span-4 px-2.5 py-2 text-xs border border-slate-300 rounded-xl">
-                    <input type="time" id="new-code-start" class="col-span-2 px-1.5 py-2 text-xs border border-slate-300 rounded-xl">
-                    <input type="time" id="new-code-end" class="col-span-3 px-1.5 py-2 text-xs border border-slate-300 rounded-xl">
-                </div>
-                <div class="flex justify-between items-center gap-2 pt-1">
-                    <button onclick="resetDefaultShiftCodes()" class="text-xs text-slate-500 hover:text-slate-700 underline">Khôi phục mặc định</button>
-                    <button onclick="addNewShiftCode()" class="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold">
-                        + Thêm mã ca
-                    </button>
-                </div>
-            </div>
+    <!-- 2. BỘ ĐẾM NHẮC NHỞ & ĐỒNG BỘ LỊCH -->
+    <div class="card">
+      <h2>
+        <span>2. Theo dõi báo thức chấm công</span>
+        <button class="btn btn-outline btn-sm" onclick="testAlarm()">Test chuông</button>
+      </h2>
+      <div class="countdown-box">
+        <div id="nextAlarmLabel" style="font-size: 0.9rem; font-weight: 600; color: #0f766e;">
+          Chưa có mốc nhắc nhở sắp tới
         </div>
+        <div id="countdownTimer" class="countdown-time">--:--:--</div>
+        <div id="nextAlarmSub" style="font-size: 0.8rem; color: #475569;">
+          Tải ảnh lịch làm việc bên dưới để tự động tạo báo thức
+        </div>
+      </div>
+      <div class="row">
+        <button class="btn btn-accent" onclick="exportICS()">Xuất file lịch (.ics) cho điện thoại</button>
+        <button class="btn btn-outline" onclick="requestNotificationPermission()">Bật thông báo</button>
+      </div>
+      <div class="hint">
+        Mẹo: Trên điện thoại, hãy bấm <strong>Xuất file lịch (.ics)</strong> và mở bằng Google Calendar / Lịch iPhone để chuông luôn kêu chuẩn ngay cả khi tắt màn hình.
+      </div>
     </div>
 
-    <!-- ================= MODAL THÊM / SỬA CA LÀM VIỆC ================= -->
-    <div id="edit-shift-modal" class="fixed inset-0 z-40 bg-slate-900/60 backdrop-blur-xs hidden items-center justify-center p-4">
-        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-200 space-y-4">
-            <div class="flex items-center justify-between pb-2 border-b border-slate-200">
-                <h3 id="edit-shift-modal-title" class="font-bold text-lg text-slate-900">Thêm / Sửa ca làm việc</h3>
-                <button onclick="closeEditShiftModal()" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500">
-                    <i data-lucide="x" class="w-5 h-5"></i>
-                </button>
-            </div>
+    <!-- 3. QUÉT ẢNH LỊCH LÀM VIỆC -->
+    <div class="card">
+      <h2><span>3. Cập nhật ảnh lịch làm việc tuần</span></h2>
+      <div style="margin-bottom: 12px;">
+        <label for="staffNameInput">Tên của bạn trên bảng phân ca (bắt buộc):</label>
+        <input type="text" id="staffNameInput" placeholder="Ví dụ: Nguyễn Văn A hoặc Toàn" />
+      </div>
 
-            <input type="hidden" id="edit-shift-id">
+      <div style="margin-bottom: 12px;">
+        <label for="scheduleImageInput">Chọn hoặc chụp ảnh bảng lịch làm việc:</label>
+        <input type="file" id="scheduleImageInput" accept="image/*" onchange="handleImageSelect(event)" />
+        <img id="imagePreview" class="preview-img" alt="Xem trước lịch làm việc" />
+      </div>
 
-            <div class="space-y-3">
-                <div>
-                    <label class="block text-xs font-semibold text-slate-700 mb-1">Ngày làm việc</label>
-                    <input type="date" id="edit-shift-date" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl">
-                </div>
-                <div>
-                    <label class="block text-xs font-semibold text-slate-700 mb-1">Tên ca / Mã ca</label>
-                    <input type="text" id="edit-shift-name" placeholder="Ví dụ: Ca Sáng (S)" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl">
-                </div>
-                <div class="grid grid-cols-2 gap-3">
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1">Giờ bắt đầu ca</label>
-                        <input type="time" id="edit-shift-start" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1">Giờ kết thúc ca</label>
-                        <input type="time" id="edit-shift-end" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl">
-                    </div>
-                </div>
-            </div>
-
-            <div class="flex justify-end gap-2 pt-2">
-                <button onclick="closeEditShiftModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 text-xs font-semibold hover:bg-slate-50">Hủy</button>
-                <button onclick="saveShiftFromModal()" class="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold">Lưu ca làm việc</button>
-            </div>
-        </div>
+      <button id="analyzeBtn" class="btn btn-primary" style="width: 100%;" onclick="analyzeSchedule()">
+        Quét lịch &amp; Tạo báo thức tự động
+      </button>
+      <div id="statusBox" class="status-msg"></div>
     </div>
 
-    <!-- Canvas ẩn để vẽ ảnh lịch mẫu khi người dùng bấm "Nạp ảnh & lịch mẫu" -->
-    <canvas id="sample-schedule-canvas" width="900" height="460" class="hidden"></canvas>
+    <!-- 4. QUY ƯỚC MÃ CA -->
+    <div class="card">
+      <h2><span>4. Quy ước mã ca (tùy chỉnh nếu bảng dùng ký hiệu)</span></h2>
+      <div id="shiftCodesList" class="shift-codes"></div>
+      <div class="row" style="margin-top: 8px;">
+        <input type="text" id="newCodeKey" placeholder="Mã (vd: S)" style="max-width: 90px;" />
+        <input type="time" id="newCodeStart" value="07:30" />
+        <input type="time" id="newCodeEnd" value="16:30" />
+        <button class="btn btn-outline btn-sm" style="flex: 0 0 auto;" onclick="addShiftCode()">+ Thêm</button>
+      </div>
+    </div>
 
-    <script>
-        // =========================================================================
-        // 1. KHỞI TẠO TRẠNG THÁI & DỮ LIỆU MẶC ĐỊNH (LOCALSTORAGE)
-        // =========================================================================
-        const DEFAULT_SHIFT_CODES = [
-            { code: 'S', name: 'Ca Sáng', start: '07:30', end: '11:30' },
-            { code: 'C', name: 'Ca Chiều', start: '13:30', end: '17:30' },
-            { code: 'HC', name: 'Ca Hành chính', start: '08:00', end: '17:00' },
-            { code: 'F', name: 'Ca Full / Gãy', start: '07:30', end: '17:30' },
-            { code: 'T', name: 'Ca Tối / Trực', start: '17:30', end: '21:30' }
-        ];
+    <!-- 5. DANH SÁCH CA ĐÃ NHẬN DIỆN -->
+    <div class="card">
+      <h2>
+        <span>5. Danh sách ca làm việc của bạn</span>
+        <div style="display:flex; gap:6px;">
+          <button class="btn btn-outline btn-sm" onclick="addManualShift()">+ Thêm ca</button>
+          <button class="btn btn-danger btn-sm" onclick="clearAllShifts()">Xóa hết</button>
+        </div>
+      </h2>
+      <div id="shiftsContainer">
+        <div class="hint" style="text-align:center; padding: 16px 0;">Chưa có ca làm việc nào.</div>
+      </div>
+    </div>
+  </div>
 
-        let state = {
-            employeeName: 'Nguyễn Văn A',
-            weekStartDate: getMondayOfCurrentWeek(),
-            shiftCodes: [...DEFAULT_SHIFT_CODES],
-            shifts: [], // { id, date, dayOfWeek, shiftName, startTime, endTime }
-            dismissedAlarms: [], // Mảng lưu ID các mốc đã tắt chuông
-            uploadedImageBase64: null,
-            uploadedImageMime: 'image/png'
+  <!-- MODAL CHUÔNG BÁO THỨC -->
+  <div id="alarmModal" class="modal-overlay">
+    <div class="modal-card">
+      <h3>ĐẾN GIỜ CHẤM CÔNG!</h3>
+      <p id="alarmModalText" style="font-weight: 600; font-size: 1.05rem; margin: 10px 0 18px 0;"></p>
+      <button class="btn btn-primary" style="width: 100%; padding: 12px;" onclick="stopAlarm()">
+        Đã hiểu &amp; Tắt chuông
+      </button>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEYS = {
+      API_KEY: "cc_gemini_api_key",
+      STAFF_NAME: "cc_staff_name",
+      SHIFT_CODES: "cc_shift_codes",
+      SHIFTS: "cc_shifts",
+      TRIGGERED: "cc_triggered_alarms"
+    };
+
+    const DEFAULT_CODES = {
+      "S": { start: "07:30", end: "11:30" },
+      "C": { start: "13:00", end: "17:00" },
+      "HC": { start: "07:30", end: "16:30" },
+      "F": { start: "07:30", end: "17:00" },
+      "T": { start: "17:00", end: "21:00" }
+    };
+
+    let shiftCodes = JSON.parse(localStorage.getItem(STORAGE_KEYS.SHIFT_CODES) || "null") || { ...DEFAULT_CODES };
+    let shifts = JSON.parse(localStorage.getItem(STORAGE_KEYS.SHIFTS) || "[]");
+    let triggeredAlarms = JSON.parse(localStorage.getItem(STORAGE_KEYS.TRIGGERED) || "{}");
+    let compressedBase64 = null;
+    let alarmInterval = null;
+    let audioCtx = null;
+
+    function init() {
+      const savedKey = localStorage.getItem(STORAGE_KEYS.API_KEY) || "";
+      document.getElementById("apiKeyInput").value = savedKey;
+      updateKeyBadge(savedKey);
+
+      const savedName = localStorage.getItem(STORAGE_KEYS.STAFF_NAME) || "";
+      document.getElementById("staffNameInput").value = savedName;
+      document.getElementById("staffNameInput").addEventListener("input", (e) => {
+        localStorage.setItem(STORAGE_KEYS.STAFF_NAME, e.target.value.trim());
+      });
+
+      renderShiftCodes();
+      renderShifts();
+      setInterval(tickClock, 1000);
+      tickClock();
+    }
+
+    function updateKeyBadge(key) {
+      const badge = document.getElementById("keyStatusBadge");
+      if (key && key.trim().length > 10) {
+        badge.textContent = "Đã lưu Key";
+        badge.className = "badge badge-ok";
+      } else {
+        badge.textContent = "Chưa lưu Key";
+        badge.className = "badge badge-warn";
+      }
+    }
+
+    function toggleKeyVisibility() {
+      const input = document.getElementById("apiKeyInput");
+      input.type = input.type === "password" ? "text" : "password";
+    }
+
+    function saveApiKey() {
+      const val = document.getElementById("apiKeyInput").value.trim();
+      localStorage.setItem(STORAGE_KEYS.API_KEY, val);
+      updateKeyBadge(val);
+      showStatus("Đã lưu Gemini API Key trên trình duyệt của bạn.", "success");
+    }
+
+    function showStatus(msg, type) {
+      const box = document.getElementById("statusBox");
+      box.textContent = msg;
+      box.className = "status-msg " + (type === "error" ? "status-error" : "status-success");
+      box.style.display = "block";
+    }
+
+    function renderShiftCodes() {
+      const container = document.getElementById("shiftCodesList");
+      container.innerHTML = "";
+      Object.entries(shiftCodes).forEach(([code, times]) => {
+        const chip = document.createElement("span");
+        chip.className = "code-chip";
+        chip.innerHTML = `<strong>${code}</strong>: ${times.start}–${times.end} <button onclick="deleteShiftCode('${code}')" title="Xóa">×</button>`;
+        container.appendChild(chip);
+      });
+      localStorage.setItem(STORAGE_KEYS.SHIFT_CODES, JSON.stringify(shiftCodes));
+    }
+
+    function addShiftCode() {
+      const key = document.getElementById("newCodeKey").value.trim().toUpperCase();
+      const start = document.getElementById("newCodeStart").value;
+      const end = document.getElementById("newCodeEnd").value;
+      if (!key || !start || !end) return;
+      shiftCodes[key] = { start, end };
+      document.getElementById("newCodeKey").value = "";
+      renderShiftCodes();
+    }
+
+    function deleteShiftCode(code) {
+      delete shiftCodes[code];
+      renderShiftCodes();
+    }
+
+    function handleImageSelect(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          const maxW = 1400;
+          let w = img.width;
+          let h = img.height;
+          if (w > maxW) {
+            h = Math.round((h * maxW) / w);
+            w = maxW;
+          }
+          const canvas = document.createElement("canvas");
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, w, h);
+          const dataUrl = canvas.toDataURL("image/jpeg", 0.85);
+          compressedBase64 = dataUrl.split(",")[1];
+
+          const preview = document.getElementById("imagePreview");
+          preview.src = dataUrl;
+          preview.style.display = "block";
         };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
 
-        // Biến quản lý âm thanh báo thức Web Audio API
-        let audioCtx = null;
-        let alarmInterval = null;
-        let activeAlarmId = null;
+    async function analyzeSchedule() {
+      const apiKey = document.getElementById("apiKeyInput").value.trim();
+      const staffName = document.getElementById("staffNameInput").value.trim();
 
-        // Lấy ngày Thứ 2 của tuần hiện tại (YYYY-MM-DD)
-        function getMondayOfCurrentWeek() {
-            const now = new Date();
-            const day = now.getDay();
-            const diff = now.getDate() - day + (day === 0 ? -6 : 1);
-            const monday = new Date(now.setDate(diff));
-            return formatDateISO(monday);
-        }
+      if (!apiKey) {
+        showStatus("Vui lòng nhập và lưu Gemini API Key ở mục 1 trước khi quét ảnh.", "error");
+        document.getElementById("apiKeyInput").focus();
+        return;
+      }
+      if (!staffName) {
+        showStatus("Vui lòng nhập tên của bạn trên bảng phân ca.", "error");
+        document.getElementById("staffNameInput").focus();
+        return;
+      }
+      if (!compressedBase64) {
+        showStatus("Vui lòng chọn hoặc chụp ảnh lịch làm việc.", "error");
+        return;
+      }
 
-        function formatDateISO(dateObj) {
-            const y = dateObj.getFullYear();
-            const m = String(dateObj.getMonth() + 1).padStart(2, '0');
-            const d = String(dateObj.getDate()).padStart(2, '0');
-            return `${y}-${m}-${d}`;
-        }
+      const btn = document.getElementById("analyzeBtn");
+      btn.disabled = true;
+      btn.textContent = "Đang đọc ảnh lịch làm việc...";
+      document.getElementById("statusBox").style.display = "none";
 
-        function getVietnameseDayOfWeek(dateStr) {
-            const days = ['Chủ Nhật', 'Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7'];
-            const [y, m, d] = dateStr.split('-').map(Number);
-            const date = new Date(y, m - 1, d);
-            return days[date.getDay()];
-        }
+      const todayStr = new Date().toISOString().slice(0, 10);
+      const codesDescription = Object.entries(shiftCodes)
+        .map(([k, v]) => `${k}: ${v.start} đến ${v.end}`)
+        .join("; ");
 
-        // Tải dữ liệu từ localStorage
-        function loadState() {
-            try {
-                const saved = localStorage.getItem('cham_cong_ai_state_v1');
-                if (saved) {
-                    const parsed = JSON.parse(saved);
-                    state = { ...state, ...parsed };
-                }
-            } catch (e) {
-                console.error('Lỗi đọc localStorage:', e);
+      const prompt = `Bạn là trợ lý trích xuất lịch làm việc từ hình ảnh bảng phân ca.
+Ngày hôm nay của hệ thống là ${todayStr}.
+Hãy tìm chính xác dòng hoặc cột của nhân viên tên "${staffName}" trong ảnh.
+Bảng quy ước mã ca hiện có: ${codesDescription}.
+Nếu ô lịch của nhân viên ghi giờ trực tiếp (ví dụ 7h30-16h30 hoặc 08:00-17:00), hãy lấy đúng giờ đó. Nếu ghi mã ca, hãy quy đổi theo bảng quy ước (hoặc chú thích trên ảnh nếu có). Bỏ qua các ngày nghỉ (OFF, N, P, trống).
+Nếu ảnh chỉ ghi thứ (Thứ 2..CN) mà không ghi năm, hãy suy ra ngày chính xác (YYYY-MM-DD) gần nhất với tuần hiện tại quanh ${todayStr}.
+
+Chỉ trả về JSON thuần theo đúng cấu trúc mảng sau, không giải thích thêm:
+[
+  { "date": "YYYY-MM-DD", "shiftName": "Tên/Mã ca", "start": "HH:MM", "end": "HH:MM" }
+]`;
+
+      try {
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
+        const response = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            contents: [{
+              parts: [
+                { text: prompt },
+                { inline_data: { mime_type: "image/jpeg", data: compressedBase64 } }
+              ]
+            }],
+            generationConfig: {
+              temperature: 0.1,
+              response_mime_type: "application/json"
             }
-            document.getElementById('employee-name').value = state.employeeName || '';
-            document.getElementById('week-start-date').value = state.weekStartDate || getMondayOfCurrentWeek();
-            renderShiftCodesPreview();
-            renderShiftsTable();
-            renderRemindersList();
-        }
-
-        // Lưu dữ liệu vào localStorage
-        function saveState() {
-            try {
-                // Không lưu base64 ảnh quá lớn vào localStorage để tránh vượt quota 5MB
-                const stateToSave = {
-                    employeeName: state.employeeName,
-                    weekStartDate: state.weekStartDate,
-                    shiftCodes: state.shiftCodes,
-                    shifts: state.shifts,
-                    dismissedAlarms: state.dismissedAlarms
-                };
-                localStorage.setItem('cham_cong_ai_state_v1', JSON.stringify(stateToSave));
-            } catch (e) {
-                console.error('Lỗi lưu localStorage:', e);
-            }
-        }
-
-        function saveSettings() {
-            state.employeeName = document.getElementById('employee-name').value.trim();
-            state.weekStartDate = document.getElementById('week-start-date').value;
-            saveState();
-        }
-
-        // =========================================================================
-        // 2. QUẢN LÝ BẢNG QUY ƯỚC MÃ CA LÀM VIỆC
-        // =========================================================================
-        function renderShiftCodesPreview() {
-            const container = document.getElementById('shift-codes-preview');
-            const countEl = document.getElementById('shift-code-count');
-            countEl.textContent = `${state.shiftCodes.length} mã`;
-
-            container.innerHTML = state.shiftCodes.map(sc => `
-                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-xs font-medium text-slate-700 shadow-2xs">
-                    <strong class="text-brand-600">${sc.code}:</strong>
-                    <span>${sc.start} - ${sc.end}</span>
-                </span>
-            `).join('');
-        }
-
-        function toggleShiftConfigModal() {
-            const modal = document.getElementById('shift-config-modal');
-            if (modal.classList.contains('hidden')) {
-                renderShiftCodesEditor();
-                modal.classList.remove('hidden');
-                modal.classList.add('flex');
-            } else {
-                modal.classList.add('hidden');
-                modal.classList.remove('flex');
-            }
-        }
-
-        function renderShiftCodesEditor() {
-            const list = document.getElementById('shift-codes-editor-list');
-            list.innerHTML = state.shiftCodes.map((sc, idx) => `
-                <div class="flex items-center justify-between gap-2 bg-slate-50 p-2.5 rounded-xl border border-slate-200">
-                    <div class="flex items-center gap-2.5">
-                        <span class="w-10 h-8 rounded-lg bg-brand-100 text-brand-700 font-extrabold text-xs flex items-center justify-center">${sc.code}</span>
-                        <div>
-                            <div class="text-xs font-bold text-slate-800">${sc.name}</div>
-                            <div class="text-[11px] text-slate-500">${sc.start} → ${sc.end}</div>
-                        </div>
-                    </div>
-                    <button onclick="deleteShiftCode(${idx})" class="p-1.5 text-rose-500 hover:bg-rose-50 rounded-lg transition" title="Xóa mã ca">
-                        <i data-lucide="trash-2" class="w-4 h-4"></i>
-                    </button>
-                </div>
-            `).join('');
-            lucide.createIcons();
-        }
-
-        function addNewShiftCode() {
-            const code = document.getElementById('new-code-key').value.trim().toUpperCase();
-            const name = document.getElementById('new-code-name').value.trim();
-            const start = document.getElementById('new-code-start').value;
-            const end = document.getElementById('new-code-end').value;
-
-            if (!code || !name || !start || !end) {
-                showToast('Vui lòng nhập đầy đủ Mã ca, Tên ca, Giờ vào và Giờ tan!', 'error');
-                return;
-            }
-
-            const existingIdx = state.shiftCodes.findIndex(item => item.code === code);
-            if (existingIdx >= 0) {
-                state.shiftCodes[existingIdx] = { code, name, start, end };
-            } else {
-                state.shiftCodes.push({ code, name, start, end });
-            }
-
-            document.getElementById('new-code-key').value = '';
-            document.getElementById('new-code-name').value = '';
-            document.getElementById('new-code-start').value = '';
-            document.getElementById('new-code-end').value = '';
-
-            saveState();
-            renderShiftCodesEditor();
-            renderShiftCodesPreview();
-            showToast(`Đã lưu quy ước mã ca "${code}"`, 'success');
-        }
-
-        function deleteShiftCode(index) {
-            state.shiftCodes.splice(index, 1);
-            saveState();
-            renderShiftCodesEditor();
-            renderShiftCodesPreview();
-        }
-
-        function resetDefaultShiftCodes() {
-            state.shiftCodes = [...DEFAULT_SHIFT_CODES];
-            saveState();
-            renderShiftCodesEditor();
-            renderShiftCodesPreview();
-            showToast('Đã khôi phục bảng mã ca mặc định!', 'info');
-        }
-
-        // =========================================================================
-        // 3. XỬ LÝ TẢI ẢNH & KÉO THẢ + NẠP DỮ LIỆU MẪU
-        // =========================================================================
-        const dropZone = document.getElementById('drop-zone');
-        dropZone.addEventListener('dragover', (e) => {
-            e.preventDefault();
-            dropZone.classList.add('border-brand-500', 'bg-brand-50');
-        });
-        dropZone.addEventListener('dragleave', () => {
-            dropZone.classList.remove('border-brand-500', 'bg-brand-50');
-        });
-        dropZone.addEventListener('drop', (e) => {
-            e.preventDefault();
-            dropZone.classList.remove('border-brand-500', 'bg-brand-50');
-            if (e.dataTransfer.files && e.dataTransfer.files[0]) {
-                processImageFile(e.dataTransfer.files[0]);
-            }
+          })
         });
 
-        function handleImageUpload(event) {
-            const file = event.target.files[0];
-            if (file) {
-                processImageFile(file);
-            }
+        const data = await response.json();
+        if (!response.ok) {
+          const errDetail = data?.error?.message || `HTTP ${response.status}`;
+          throw new Error(errDetail);
         }
 
-        function processImageFile(file) {
-            if (!file.type.startsWith('image/')) {
-                showToast('Vui lòng chọn tệp hình ảnh (PNG, JPG, WEBP)!', 'error');
-                return;
-            }
-            const reader = new FileReader();
-            reader.onload = function (e) {
-                const dataUrl = e.target.result;
-                state.uploadedImageMime = file.type;
-                state.uploadedImageBase64 = dataUrl.split(',')[1];
+        const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || "[]";
+        const cleaned = rawText.replace(/```json|```/g, "").trim();
+        const parsed = JSON.parse(cleaned);
 
-                document.getElementById('schedule-preview-img').src = dataUrl;
-                document.getElementById('upload-placeholder').classList.add('hidden');
-                document.getElementById('image-preview-wrapper').classList.remove('hidden');
-                showToast('Đã tải ảnh lịch làm việc lên. Nhấn "AI Nhận Diện" để trích xuất!', 'success');
-            };
-            reader.readAsDataURL(file);
+        if (!Array.isArray(parsed) || parsed.length === 0) {
+          showStatus(`Không tìm thấy ca làm việc nào cho "${staffName}" trong ảnh. Hãy kiểm tra lại tên hoặc thêm ca thủ công bên dưới.`, "error");
+        } else {
+          shifts = parsed.map((item, idx) => ({
+            id: Date.now() + idx,
+            date: item.date || todayStr,
+            shiftName: item.shiftName || "Ca làm",
+            start: item.start || "07:30",
+            end: item.end || "16:30"
+          }));
+          saveShifts();
+          renderShifts();
+          showStatus(`Đã nhận diện thành công ${shifts.length} ca làm việc cho "${staffName}"!`, "success");
         }
+      } catch (err) {
+        showStatus("Lỗi kết nối AI: " + err.message, "error");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Quét lịch & Tạo báo thức tự động";
+      }
+    }
 
-        // Tạo ảnh bảng phân ca mẫu trên Canvas & nạp dữ liệu mẫu để test ngay
-        function loadSampleScheduleImageAndData() {
-            const mondayStr = getMondayOfCurrentWeek();
-            state.employeeName = 'Nguyễn Văn A';
-            state.weekStartDate = mondayStr;
-            document.getElementById('employee-name').value = state.employeeName;
-            document.getElementById('week-start-date').value = mondayStr;
+    function saveShifts() {
+      shifts.sort((a, b) => (a.date + a.start).localeCompare(b.date + b.start));
+      localStorage.setItem(STORAGE_KEYS.SHIFTS, JSON.stringify(shifts));
+    }
 
-            // Vẽ ảnh bảng lịch làm việc mẫu lên Canvas
-            const canvas = document.getElementById('sample-schedule-canvas');
-            const ctx = canvas.getContext('2d');
-            ctx.fillStyle = '#ffffff';
-            ctx.fillRect(0, 0, canvas.width, canvas.height);
+    function computeAlarmsForShift(shift) {
+      const [y, m, d] = shift.date.split("-").map(Number);
+      const [sh, sm] = shift.start.split(":").map(Number);
+      const [eh, em] = shift.end.split(":").map(Number);
 
-            // Tiêu đề bảng
-            ctx.fillStyle = '#1e293b';
-            ctx.fillRect(0, 0, canvas.width, 65);
-            ctx.fillStyle = '#ffffff';
-            ctx.font = 'bold 22px Inter, sans-serif';
-            ctx.fillText(`BẢNG PHÂN CA LÀM VIỆC TUẦN (Từ ${mondayStr})`, 24, 40);
+      const startDt = new Date(y, m - 1, d, sh, sm, 0);
+      let endDt = new Date(y, m - 1, d, eh, em, 0);
+      if (endDt <= startDt) {
+        endDt.setDate(endDt.getDate() + 1); // hỗ trợ ca qua đêm
+      }
 
-            // Header cột
-            const headers = ['Nhân viên', 'Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7', 'CN'];
-            const colWidths = [180, 102, 102, 102, 102, 102, 102, 108];
-            let x = 0;
-            ctx.fillStyle = '#e0e7ff';
-            ctx.fillRect(0, 65, canvas.width, 45);
-            ctx.fillStyle = '#312e81';
-            ctx.font = 'bold 15px Inter, sans-serif';
-            headers.forEach((h, i) => {
-                ctx.fillText(h, x + 15, 93);
-                x += colWidths[i];
-            });
+      return [
+        { id: `${shift.id}_in10`, type: "in", label: "Vào ca (-10p)", time: new Date(startDt.getTime() - 10 * 60000), shift },
+        { id: `${shift.id}_in5`,  type: "in", label: "Vào ca (-5p)",  time: new Date(startDt.getTime() - 5 * 60000),  shift },
+        { id: `${shift.id}_out5`, type: "out", label: "Tan ca (+5p)",  time: new Date(endDt.getTime() + 5 * 60000),    shift },
+        { id: `${shift.id}_out10`,type: "out", label: "Tan ca (+10p)", time: new Date(endDt.getTime() + 10 * 60000),   shift }
+      ];
+    }
 
-            // Các dòng nhân viên
-            const rows = [
-                ['Trần Thị B', 'S', 'S', 'C', 'C', 'HC', 'OFF', 'OFF'],
-                ['Nguyễn Văn A', 'HC', 'S', 'F', 'C', 'HC', 'S', 'OFF'],
-                ['Lê Hoàng C', 'C', 'C', 'T', 'T', 'S', 'HC', 'OFF'],
-                ['Phạm Minh D', 'F', 'HC', 'S', 'S', 'C', 'OFF', 'T']
-            ];
+    function formatTime(dt) {
+      return dt.toTimeString().slice(0, 5);
+    }
 
-            rows.forEach((row, rIdx) => {
-                const y = 110 + rIdx * 65;
-                ctx.fillStyle = rIdx === 1 ? '#fef9c3' : (rIdx % 2 === 0 ? '#f8fafc' : '#ffffff');
-                ctx.fillRect(0, y, canvas.width, 65);
-                ctx.strokeStyle = '#cbd5e1';
-                ctx.strokeRect(0, y, canvas.width, 65);
+    function renderShifts() {
+      const container = document.getElementById("shiftsContainer");
+      if (shifts.length === 0) {
+        container.innerHTML = `<div class="hint" style="text-align:center; padding: 16px 0;">Chưa có ca làm việc nào.</div>`;
+        return;
+      }
+      const now = new Date();
+      container.innerHTML = "";
+      shifts.forEach((shift, index) => {
+        const alarms = computeAlarmsForShift(shift);
+        const div = document.createElement("div");
+        div.className = "shift-item";
+        div.innerHTML = `
+          <div class="shift-header">
+            <div class="row" style="gap: 6px; flex: 1;">
+              <input type="date" value="${shift.date}" onchange="updateShift(${index}, 'date', this.value)" style="max-width: 145px; padding: 6px 8px; font-size: 0.85rem;" />
+              <input type="time" value="${shift.start}" onchange="updateShift(${index}, 'start', this.value)" style="max-width: 105px; padding: 6px 8px; font-size: 0.85rem;" />
+              <span>→</span>
+              <input type="time" value="${shift.end}" onchange="updateShift(${index}, 'end', this.value)" style="max-width: 105px; padding: 6px 8px; font-size: 0.85rem;" />
+            </div>
+            <button class="btn btn-danger btn-sm" onclick="removeShift(${index})">Xóa</button>
+          </div>
+          <div style="font-size: 0.82rem; color: #475569; margin-bottom: 6px;">Ca: <strong>${shift.shiftName}</strong></div>
+          <div class="alarm-tags">
+            ${alarms.map(a => `
+              <span class="alarm-tag ${a.type} ${a.time < now ? 'passed' : ''}">
+                ${a.label}: <strong>${formatTime(a.time)}</strong>
+              </span>
+            `).join("")}
+          </div>
+        `;
+        container.appendChild(div);
+      });
+    }
 
-                let cx = 0;
-                row.forEach((cell, cIdx) => {
-                    ctx.fillStyle = rIdx === 1 ? '#b45309' : '#334155';
-                    ctx.font = cIdx === 0 ? 'bold 15px Inter, sans-serif' : 'bold 16px Inter, sans-serif';
-                    ctx.fillText(cell, cx + 15, y + 38);
-                    cx += colWidths[cIdx];
-                });
-            });
+    function updateShift(index, field, value) {
+      shifts[index][field] = value;
+      saveShifts();
+      renderShifts();
+      tickClock();
+    }
 
-            // Chú thích mã ca dưới cùng
-            ctx.fillStyle = '#475569';
-            ctx.font = '13px Inter, sans-serif';
-            ctx.fillText('Ghi chú: S (07:30-11:30) | C (13:30-17:30) | HC (08:00-17:00) | F (07:30-17:30) | T (17:30-21:30) | OFF (Nghỉ)', 24, 415);
+    function removeShift(index) {
+      shifts.splice(index, 1);
+      saveShifts();
+      renderShifts();
+      tickClock();
+    }
 
-            const dataUrl = canvas.toDataURL('image/png');
-            state.uploadedImageMime = 'image/png';
-            state.uploadedImageBase64 = dataUrl.split(',')[1];
+    function addManualShift() {
+      const today = new Date().toISOString().slice(0, 10);
+      shifts.push({ id: Date.now(), date: today, shiftName: "Ca bổ sung", start: "07:30", end: "16:30" });
+      saveShifts();
+      renderShifts();
+      tickClock();
+    }
 
-            document.getElementById('schedule-preview-img').src = dataUrl;
-            document.getElementById('upload-placeholder').classList.add('hidden');
-            document.getElementById('image-preview-wrapper').classList.remove('hidden');
+    function clearAllShifts() {
+      if (!confirm("Xóa toàn bộ danh sách ca hiện tại?")) return;
+      shifts = [];
+      saveShifts();
+      renderShifts();
+      tickClock();
+    }
 
-            // Nạp sẵn các ca tương ứng của Nguyễn Văn A
-            const [y, m, d] = mondayStr.split('-').map(Number);
-            const baseDate = new Date(y, m - 1, d);
-            const sampleDefs = [
-                { offset: 0, shiftName: 'Ca Hành chính (HC)', startTime: '08:00', endTime: '17:00' },
-                { offset: 1, shiftName: 'Ca Sáng (S)', startTime: '07:30', endTime: '11:30' },
-                { offset: 2, shiftName: 'Ca Full / Gãy (F)', startTime: '07:30', endTime: '17:30' },
-                { offset: 3, shiftName: 'Ca Chiều (C)', startTime: '13:30', endTime: '17:30' },
-                { offset: 4, shiftName: 'Ca Hành chính (HC)', startTime: '08:00', endTime: '17:00' },
-                { offset: 5, shiftName: 'Ca Sáng (S)', startTime: '07:30', endTime: '11:30' }
-            ];
+    function tickClock() {
+      const now = new Date();
+      let allAlarms = [];
+      shifts.forEach(s => { allAlarms = allAlarms.concat(computeAlarmsForShift(s)); });
+      allAlarms.sort((a, b) => a.time - b.time);
 
-            state.shifts = sampleDefs.map((item, idx) => {
-                const dt = new Date(baseDate);
-                dt.setDate(baseDate.getDate() + item.offset);
-                const dateStr = formatDateISO(dt);
-                return {
-                    id: `sample_${Date.now()}_${idx}`,
-                    date: dateStr,
-                    dayOfWeek: getVietnameseDayOfWeek(dateStr),
-                    shiftName: item.shiftName,
-                    startTime: item.startTime,
-                    endTime: item.endTime
-                };
-            });
-
-            saveState();
-            renderShiftsTable();
-            renderRemindersList();
-            showToast('Đã nạp ảnh bảng phân ca mẫu & trích xuất lịch của Nguyễn Văn A!', 'success');
+      // Kiểm tra kích hoạt chuông trong vòng 3 giây quanh mốc hẹn
+      allAlarms.forEach(a => {
+        const diff = now - a.time;
+        if (diff >= 0 && diff <= 3000 && !triggeredAlarms[a.id]) {
+          triggeredAlarms[a.id] = true;
+          localStorage.setItem(STORAGE_KEYS.TRIGGERED, JSON.stringify(triggeredAlarms));
+          triggerAlarm(`${a.label} (${formatTime(a.time)}) - Ca ${a.shift.shiftName}`);
         }
-
-        // =========================================================================
-        // 4. TÍCH HỢP GEMINI VISION API TRÍCH XUẤT LỊCH TỪ ẢNH
-        // =========================================================================
-        async function analyzeScheduleWithGemini() {
-            const empName = document.getElementById('employee-name').value.trim();
-            const weekStart = document.getElementById('week-start-date').value;
-
-            if (!empName) {
-                showToast('Vui lòng nhập tên nhân viên cần tìm trên lịch trước!', 'error');
-                document.getElementById('employee-name').focus();
-                return;
-            }
-
-            if (!state.uploadedImageBase64) {
-                showToast('Vui lòng tải lên ảnh lịch làm việc (hoặc nhấn Nạp ảnh & lịch mẫu)!', 'error');
-                return;
-            }
-
-            const btn = document.getElementById('btn-analyze-ai');
-            const btnText = document.getElementById('btn-analyze-text');
-            btn.disabled = true;
-            btnText.textContent = 'AI đang đọc bảng lịch & đối chiếu mã ca...';
-
-            const shiftMappingText = state.shiftCodes
-                .map(s => `- Mã "${s.code}" (${s.name}): Bắt đầu ${s.start}, Kết thúc ${s.end}`)
-                .join('\n');
-
-            const prompt = `Bạn là trợ lý trích xuất dữ liệu lịch làm việc chuyên nghiệp.
-Hãy phân tích hình ảnh bảng lịch làm việc đính kèm để tìm lịch làm việc của nhân viên tên: "${empName}".
-
-Thông tin tham chiếu:
-- Ngày Thứ 2 đầu tuần (nếu trên ảnh không ghi rõ ngày tháng cụ thể): ${weekStart || 'tự suy luận theo tuần hiện tại'}.
-- Bảng quy ước mã ca làm việc mặc định:
-${shiftMappingText}
-- Các ký hiệu như OFF, P, Nghỉ, X (nếu là nghỉ) thì bỏ qua, không đưa vào danh sách ca làm việc.
-- Nếu trên ảnh ghi trực tiếp giờ (ví dụ: 8h-17h, 07:30-11:30) thì ưu tiên lấy đúng giờ ghi trên ảnh. Nếu chỉ ghi mã ca (S, C, HC, F, T...) thì đối chiếu với bảng quy ước trên (hoặc phần chú thích ở cuối ảnh nếu có).
-- Nếu một ngày nhân viên làm 2 ca tách biệt (ví dụ vừa làm S vừa làm C), hãy tách thành 2 phần tử riêng biệt trong cùng ngày đó.
-
-Hãy trả về kết quả dưới dạng mảng JSON hợp lệ gồm các ca làm việc của nhân viên "${empName}".`;
-
-            const payload = {
-                contents: [
-                    {
-                        role: "user",
-                        parts: [
-                            { text: prompt },
-                            {
-                                inlineData: {
-                                    mimeType: state.uploadedImageMime || "image/png",
-                                    data: state.uploadedImageBase64
-                                }
-                            }
-                        ]
-                    }
-                ],
-                generationConfig: {
-                    responseMimeType: "application/json",
-                    responseSchema: {
-                        type: "ARRAY",
-                        description: "Danh sách các ca làm việc trong tuần của nhân viên",
-                        items: {
-                            type: "OBJECT",
-                            properties: {
-                                date: {
-                                    type: "STRING",
-                                    description: "Ngày làm việc định dạng YYYY-MM-DD"
-                                },
-                                dayOfWeek: {
-                                    type: "STRING",
-                                    description: "Thứ trong tuần bằng tiếng Việt (ví dụ: Thứ 2, Thứ 3, ..., Chủ Nhật)"
-                                },
-                                shiftName: {
-                                    type: "STRING",
-                                    description: "Tên ca làm việc kèm mã ca nếu có (ví dụ: Ca Sáng (S))"
-                                },
-                                startTime: {
-                                    type: "STRING",
-                                    description: "Giờ bắt đầu ca định dạng 24h HH:mm (ví dụ: 07:30)"
-                                },
-                                endTime: {
-                                    type: "STRING",
-                                    description: "Giờ kết thúc ca định dạng 24h HH:mm (ví dụ: 11:30)"
-                                }
-                            },
-                            required: ["date", "dayOfWeek", "shiftName", "startTime", "endTime"]
-                        }
-                    }
-                }
-            };
-
-            const apiKey = "";
-            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
-
-            try {
-                const response = await fetchWithBackoff(apiUrl, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(payload)
-                });
-
-                const result = await response.json();
-                const rawText = result?.candidates?.[0]?.content?.parts?.[0]?.text;
-
-                if (!rawText) {
-                    throw new Error('Không nhận được dữ liệu phản hồi từ AI.');
-                }
-
-                const extractedShifts = JSON.parse(rawText);
-
-                if (!Array.isArray(extractedShifts) || extractedShifts.length === 0) {
-                    showToast(`AI không tìm thấy ca làm việc nào cho "${empName}". Hãy kiểm tra lại tên hoặc mã ca!`, 'warning');
-                } else {
-                    state.shifts = extractedShifts.map((item, idx) => ({
-                        id: `ai_${Date.now()}_${idx}`,
-                        date: item.date,
-                        dayOfWeek: item.dayOfWeek || getVietnameseDayOfWeek(item.date),
-                        shiftName: item.shiftName,
-                        startTime: item.startTime,
-                        endTime: item.endTime
-                    }));
-                    saveState();
-                    renderShiftsTable();
-                    renderRemindersList();
-                    showToast(`Thành công! AI đã trích xuất ${state.shifts.length} ca làm việc cho ${empName}.`, 'success');
-                }
-            } catch (err) {
-                console.error('Lỗi phân tích AI:', err);
-                showToast('Có lỗi khi kết nối AI phân tích ảnh. Vui lòng thử lại!', 'error');
-            } finally {
-                btn.disabled = false;
-                btnText.textContent = 'AI Nhận Diện Lịch Làm Việc Ngay';
-            }
-        }
-
-        // Hàm gọi API kèm cơ chế Exponential Backoff
-        async function fetchWithBackoff(url, options, maxRetries = 4) {
-            let delay = 1000;
-            for (let attempt = 0; attempt <= maxRetries; attempt++) {
-                const response = await fetch(url, options);
-                if (response.ok) return response;
-                if (attempt === maxRetries || (response.status !== 429 && response.status < 500)) {
-                    throw new Error(`HTTP error ${response.status}`);
-                }
-                await new Promise(res => setTimeout(res, delay));
-                delay *= 2;
-            }
-        }
-
-        // =========================================================================
-        // 5. QUẢN LÝ DANH SÁCH CA LÀM VIỆC (THÊM / SỬA / XÓA)
-        // =========================================================================
-        function renderShiftsTable() {
-            const tbody = document.getElementById('shifts-table-body');
-            if (!state.shifts || state.shifts.length === 0) {
-                tbody.innerHTML = `
-                    <tr>
-                        <td colspan="4" class="py-8 text-center text-slate-400 text-xs">
-                            Chưa có ca làm việc nào. Hãy tải ảnh lịch và bấm <strong>AI Nhận Diện</strong> hoặc <strong>Thêm ca</strong> thủ công.
-                        </td>
-                    </tr>
-                `;
-                return;
-            }
-
-            // Sắp xếp ca theo ngày và giờ bắt đầu
-            const sortedShifts = [...state.shifts].sort((a, b) => {
-                return `${a.date} ${a.startTime}`.localeCompare(`${b.date} ${b.startTime}`);
-            });
-
-            const todayStr = formatDateISO(new Date());
-
-            tbody.innerHTML = sortedShifts.map(shift => {
-                const isToday = shift.date === todayStr;
-                const [y, m, d] = shift.date.split('-');
-                return `
-                    <tr class="${isToday ? 'bg-brand-50/60' : 'hover:bg-slate-50'} transition">
-                        <td class="py-3 px-3">
-                            <div class="font-bold text-slate-800 text-xs sm:text-sm flex items-center gap-1.5">
-                                <span>${shift.dayOfWeek}</span>
-                                ${isToday ? '<span class="px-1.5 py-0.5 text-[10px] font-bold bg-brand-600 text-white rounded">Hôm nay</span>' : ''}
-                            </div>
-                            <div class="text-xs text-slate-500">${d}/${m}/${y}</div>
-                        </td>
-                        <td class="py-3 px-3">
-                            <span class="inline-block px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 font-semibold text-xs border border-indigo-100">
-                                ${shift.shiftName}
-                            </span>
-                        </td>
-                        <td class="py-3 px-3 font-bold text-slate-800 tabular-nums text-xs sm:text-sm">
-                            ${shift.startTime} - ${shift.endTime}
-                        </td>
-                        <td class="py-3 px-3 text-right space-x-1">
-                            <button onclick="openEditShiftModal('${shift.id}')" class="p-1.5 text-slate-500 hover:text-brand-600 hover:bg-brand-50 rounded-lg transition" title="Sửa ca">
-                                <i data-lucide="pencil" class="w-4 h-4"></i>
-                            </button>
-                            <button onclick="deleteShift('${shift.id}')" class="p-1.5 text-slate-500 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition" title="Xóa ca">
-                                <i data-lucide="trash-2" class="w-4 h-4"></i>
-                            </button>
-                        </td>
-                    </tr>
-                `;
-            }).join('');
-            lucide.createIcons();
-        }
-
-        function openAddShiftModal() {
-            document.getElementById('edit-shift-modal-title').textContent = 'Thêm ca làm việc mới';
-            document.getElementById('edit-shift-id').value = '';
-            document.getElementById('edit-shift-date').value = formatDateISO(new Date());
-            document.getElementById('edit-shift-name').value = 'Ca Hành chính (HC)';
-            document.getElementById('edit-shift-start').value = '08:00';
-            document.getElementById('edit-shift-end').value = '17:00';
-
-            const modal = document.getElementById('edit-shift-modal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-        }
-
-        function openEditShiftModal(id) {
-            const shift = state.shifts.find(s => s.id === id);
-            if (!shift) return;
-
-            document.getElementById('edit-shift-modal-title').textContent = 'Chỉnh sửa ca làm việc';
-            document.getElementById('edit-shift-id').value = shift.id;
-            document.getElementById('edit-shift-date').value = shift.date;
-            document.getElementById('edit-shift-name').value = shift.shiftName;
-            document.getElementById('edit-shift-start').value = shift.startTime;
-            document.getElementById('edit-shift-end').value = shift.endTime;
-
-            const modal = document.getElementById('edit-shift-modal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-        }
-
-        function closeEditShiftModal() {
-            const modal = document.getElementById('edit-shift-modal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
-        }
-
-        function saveShiftFromModal() {
-            const id = document.getElementById('edit-shift-id').value;
-            const date = document.getElementById('edit-shift-date').value;
-            const shiftName = document.getElementById('edit-shift-name').value.trim();
-            const startTime = document.getElementById('edit-shift-start').value;
-            const endTime = document.getElementById('edit-shift-end').value;
-
-            if (!date || !shiftName || !startTime || !endTime) {
-                showToast('Vui lòng điền đầy đủ thông tin ca làm việc!', 'error');
-                return;
-            }
-
-            if (id) {
-                const idx = state.shifts.findIndex(s => s.id === id);
-                if (idx >= 0) {
-                    state.shifts[idx] = {
-                        ...state.shifts[idx],
-                        date,
-                        dayOfWeek: getVietnameseDayOfWeek(date),
-                        shiftName,
-                        startTime,
-                        endTime
-                    };
-                }
-            } else {
-                state.shifts.push({
-                    id: `manual_${Date.now()}`,
-                    date,
-                    dayOfWeek: getVietnameseDayOfWeek(date),
-                    shiftName,
-                    startTime,
-                    endTime
-                });
-            }
-
-            saveState();
-            renderShiftsTable();
-            renderRemindersList();
-            closeEditShiftModal();
-            showToast('Đã cập nhật ca làm việc!', 'success');
-        }
-
-        function deleteShift(id) {
-            state.shifts = state.shifts.filter(s => s.id !== id);
-            saveState();
-            renderShiftsTable();
-            renderRemindersList();
-            showToast('Đã xóa ca làm việc.', 'info');
-        }
-
-        function clearAllShifts() {
-            state.shifts = [];
-            state.dismissedAlarms = [];
-            saveState();
-            renderShiftsTable();
-            renderRemindersList();
-            showToast('Đã xóa toàn bộ danh sách lịch.', 'info');
-        }
-
-        // =========================================================================
-        // 6. TÍNH TOÁN 4 MỐC NHẮC NHỞ CHẤM CÔNG CHO MỖI CA
-        // =========================================================================
-        function generateAllReminders() {
-            const reminders = [];
-
-            state.shifts.forEach(shift => {
-                const [y, m, d] = shift.date.split('-').map(Number);
-                const [sh, sm] = shift.startTime.split(':').map(Number);
-                const [eh, em] = shift.endTime.split(':').map(Number);
-
-                const startDt = new Date(y, m - 1, d, sh, sm, 0);
-                let endDt = new Date(y, m - 1, d, eh, em, 0);
-                // Xử lý ca qua đêm nếu giờ kết thúc nhỏ hơn giờ bắt đầu
-                if (endDt <= startDt) {
-                    endDt.setDate(endDt.getDate() + 1);
-                }
-
-                const milestones = [
-                    {
-                        offsetMin: -10,
-                        baseTime: startDt,
-                        type: 'IN_1',
-                        title: 'Sắp vào ca - còn 10 phút',
-                        desc: `${shift.shiftName} (${shift.startTime} - ${shift.endTime}) • Chuẩn bị sẵn sàng vào ca.`
-                    },
-                    {
-                        offsetMin: -5,
-                        baseTime: startDt,
-                        type: 'IN_2',
-                        title: 'Chuẩn bị chấm công vào ca - còn 5 phút',
-                        desc: `${shift.shiftName} (${shift.startTime} - ${shift.endTime}) • Nhắc lần 2: Hãy chấm công vào ca ngay!`
-                    },
-                    {
-                        offsetMin: +5,
-                        baseTime: endDt,
-                        type: 'OUT_1',
-                        title: 'Đã hết ca 5 phút - Nhớ chấm công ra!',
-                        desc: `${shift.shiftName} (${shift.startTime} - ${shift.endTime}) • Đừng quên bấm chấm công tan ca.`
-                    },
-                    {
-                        offsetMin: +10,
-                        baseTime: endDt,
-                        type: 'OUT_2',
-                        title: 'Nhắc lại lần 2: Chấm công ra ca ngay!',
-                        desc: `${shift.shiftName} (${shift.startTime} - ${shift.endTime}) • Cảnh báo lần cuối để tránh quên chấm công ra.`
-                    }
-                ];
-
-                milestones.forEach(ms => {
-                    const triggerTime = new Date(ms.baseTime.getTime() + ms.offsetMin * 60000);
-                    const id = `${shift.id}_${ms.type}`;
-                    reminders.push({
-                        id,
-                        shiftId: shift.id,
-                        date: shift.date,
-                        dayOfWeek: shift.dayOfWeek,
-                        shiftName: shift.shiftName,
-                        type: ms.type,
-                        title: ms.title,
-                        desc: ms.desc,
-                        triggerTime,
-                        timeStr: `${String(triggerTime.getHours()).padStart(2, '0')}:${String(triggerTime.getMinutes()).padStart(2, '0')}`
-                    });
-                });
-            });
-
-            return reminders.sort((a, b) => a.triggerTime - b.triggerTime);
-        }
-
-        function renderRemindersList() {
-            const container = document.getElementById('reminders-list');
-            const filter = document.getElementById('reminder-filter').value;
-            const now = new Date();
-            const todayStr = formatDateISO(now);
-
-            let reminders = generateAllReminders();
-
-            if (filter === 'upcoming') {
-                reminders = reminders.filter(r => r.date >= todayStr);
-            }
-
-            if (reminders.length === 0) {
-                container.innerHTML = `
-                    <div class="py-8 text-center text-slate-400 text-xs">
-                        Không có mốc nhắc nhở nào trong mục hiển thị này.
-                    </div>
-                `;
-                return;
-            }
-
-            container.innerHTML = reminders.map(r => {
-                const isPast = r.triggerTime < now;
-                const isDismissed = state.dismissedAlarms.includes(r.id);
-                const isCheckIn = r.type.startsWith('IN');
-                const [y, m, d] = r.date.split('-');
-
-                let statusBadge = '';
-                if (isDismissed) {
-                    statusBadge = `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[11px] font-bold">Đã xác nhận</span>`;
-                } else if (isPast) {
-                    statusBadge = `<span class="px-2 py-0.5 rounded-full bg-slate-200 text-slate-600 text-[11px] font-semibold">Đã qua</span>`;
-                } else {
-                    statusBadge = `<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[11px] font-bold">Chờ báo thức</span>`;
-                }
-
-                return `
-                    <div class="p-3.5 rounded-xl border ${isPast && !isDismissed ? 'bg-slate-50/70 border-slate-200 opacity-75' : 'bg-white border-slate-200 shadow-2xs'} flex items-center justify-between gap-3">
-                        <div class="flex items-start gap-3">
-                            <div class="px-2.5 py-2 rounded-xl text-center min-w-[64px] ${isCheckIn ? 'bg-sky-50 text-sky-700 border border-sky-200' : 'bg-orange-50 text-orange-700 border border-orange-200'}">
-                                <div class="text-sm font-extrabold tabular-nums">${r.timeStr}</div>
-                                <div class="text-[10px] font-bold uppercase">${isCheckIn ? 'VÀO CA' : 'TAN CA'}</div>
-                            </div>
-                            <div>
-                                <div class="flex flex-wrap items-center gap-1.5">
-                                    <span class="text-xs font-bold text-slate-900">${r.title}</span>
-                                    ${statusBadge}
-                                </div>
-                                <p class="text-xs text-slate-500 mt-0.5">${r.dayOfWeek} (${d}/${m}) • ${r.desc}</p>
-                            </div>
-                        </div>
-                    </div>
-                `;
-            }).join('');
-        }
-
-        // =========================================================================
-        // 7. ĐỒNG HỒ THỜI GIAN THỰC, ĐẾM NGƯỢC & BÁO THỨC WEB AUDIO API
-        // =========================================================================
-        function updateRealTimeLoop() {
-            const now = new Date();
-
-            // Cập nhật đồng hồ trên Header
-            const timeStr = now.toLocaleTimeString('vi-VN', { hour12: false });
-            const dateStr = now.toLocaleDateString('vi-VN', { weekday: 'short', day: '2-digit', month: '2-digit', year: 'numeric' });
-            document.getElementById('live-clock').textContent = timeStr;
-            document.getElementById('live-date').textContent = dateStr;
-
-            // Tìm mốc nhắc nhở sắp tới & kiểm tra kích hoạt báo thức
-            const reminders = generateAllReminders();
-            const nextReminder = reminders.find(r => r.triggerTime > now && !state.dismissedAlarms.includes(r.id));
-
-            const titleEl = document.getElementById('next-reminder-title');
-            const descEl = document.getElementById('next-reminder-desc');
-            const countdownEl = document.getElementById('countdown-timer');
-
-            if (nextReminder) {
-                const diffMs = nextReminder.triggerTime - now;
-                const totalSec = Math.floor(diffMs / 1000);
-                const hrs = Math.floor(totalSec / 3600);
-                const mins = Math.floor((totalSec % 3600) / 60);
-                const secs = totalSec % 60;
-
-                countdownEl.textContent = `${String(hrs).padStart(2, '0')}:${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
-                titleEl.textContent = `${nextReminder.timeStr} • ${nextReminder.title}`;
-                descEl.textContent = `${nextReminder.dayOfWeek} (${nextReminder.date}) — ${nextReminder.desc}`;
-            } else {
-                countdownEl.textContent = '--:--:--';
-                if (state.shifts.length > 0) {
-                    titleEl.textContent = 'Đã hoàn thành tất cả các mốc nhắc nhở tuần này!';
-                    descEl.textContent = 'Bạn có thể tải ảnh lịch tuần mới bất cứ lúc nào.';
-                } else {
-                    titleEl.textContent = 'Đang chờ lịch làm việc của bạn...';
-                    descEl.textContent = 'Hãy tải ảnh lịch làm việc tuần này hoặc dùng dữ liệu mẫu để bắt đầu nhắc chấm công.';
-                }
-            }
-
-            // Kiểm tra mốc vừa đến giờ (trong khoảng 0 đến 45 giây sau giờ hẹn và chưa tắt)
-            const dueReminder = reminders.find(r => {
-                const delta = now - r.triggerTime;
-                return delta >= 0 && delta <= 45000 && !state.dismissedAlarms.includes(r.id);
-            });
-
-            if (dueReminder && activeAlarmId !== dueReminder.id) {
-                triggerAlarm(dueReminder);
-            }
-        }
-
-        // Khởi tạo âm thanh chuông báo rõ ràng bằng Web Audio API
-        function playAlarmSoundPattern() {
-            try {
-                if (!audioCtx) {
-                    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-                }
-                if (audioCtx.state === 'suspended') {
-                    audioCtx.resume();
-                }
-
-                const playBeep = (delay, freq, duration) => {
-                    const osc = audioCtx.createOscillator();
-                    const gain = audioCtx.createGain();
-                    osc.type = 'triangle';
-                    osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delay);
-
-                    gain.gain.setValueAtTime(0.01, audioCtx.currentTime + delay);
-                    gain.gain.exponentialRampToValueAtTime(0.45, audioCtx.currentTime + delay + 0.03);
-                    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + duration);
-
-                    osc.connect(gain);
-                    gain.connect(audioCtx.destination);
-
-                    osc.start(audioCtx.currentTime + delay);
-                    osc.stop(audioCtx.currentTime + delay + duration);
-                };
-
-                // Chuỗi 4 tiếng bíp nhịp điệu báo thức
-                playBeep(0.0, 880, 0.18);
-                playBeep(0.22, 1108.73, 0.18);
-                playBeep(0.44, 1318.51, 0.25);
-                playBeep(0.75, 1318.51, 0.35);
-            } catch (e) {
-                console.warn('Trình duyệt chặn tự động phát âm thanh:', e);
-            }
-        }
-
-        function triggerAlarm(reminder) {
-            activeAlarmId = reminder.id;
-
-            // Hiển thị Popup báo thức
-            document.getElementById('alarm-badge').textContent = reminder.type.startsWith('IN') ? 'NHẮC CHẤM CÔNG VÀO CA' : 'NHẮC CHẤM CÔNG TAN CA';
-            document.getElementById('alarm-modal-title').textContent = reminder.title;
-            document.getElementById('alarm-modal-desc').textContent = reminder.desc;
-            document.getElementById('alarm-modal-time').textContent = `Thời gian mốc nhắc nhở: ${reminder.timeStr} (${reminder.dayOfWeek})`;
-
-            const modal = document.getElementById('alarm-modal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-
-            // Phát âm thanh lặp lại mỗi 2 giây
-            playAlarmSoundPattern();
-            if (alarmInterval) clearInterval(alarmInterval);
-            alarmInterval = setInterval(playAlarmSoundPattern, 2000);
-
-            // Gửi Web Notification nếu đã cấp quyền
-            if ('Notification' in window && Notification.permission === 'granted') {
-                new Notification(`⏰ ${reminder.title}`, {
-                    body: reminder.desc,
-                    tag: reminder.id
-                });
-            }
-        }
-
-        function triggerTestAlarm() {
-            const now = new Date();
-            const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-            triggerAlarm({
-                id: `test_${Date.now()}`,
-                type: 'IN_2',
-                title: 'Chuẩn bị chấm công vào ca - còn 5 phút (TEST)',
-                desc: 'Đây là chuông kiểm tra hệ thống! Hãy bấm nút xanh bên dưới để tắt chuông.',
-                timeStr: timeStr,
-                dayOfWeek: 'Kiểm tra âm thanh'
-            });
-        }
-
-        function dismissAlarm() {
-            if (alarmInterval) {
-                clearInterval(alarmInterval);
-                alarmInterval = null;
-            }
-            if (activeAlarmId && !activeAlarmId.startsWith('test_')) {
-                if (!state.dismissedAlarms.includes(activeAlarmId)) {
-                    state.dismissedAlarms.push(activeAlarmId);
-                    saveState();
-                }
-            }
-            activeAlarmId = null;
-
-            const modal = document.getElementById('alarm-modal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
-
-            renderRemindersList();
-            showToast('Đã xác nhận chấm công & tắt chuông nhắc nhở!', 'success');
-        }
-
-        // Xin quyền Web Notification
-        function requestNotificationPermission() {
-            if (!('Notification' in window)) {
-                showToast('Trình duyệt của bạn không hỗ trợ thông báo đẩy.', 'warning');
-                return;
-            }
-            Notification.requestPermission().then(permission => {
-                updateNotifButtonUI();
-                if (permission === 'granted') {
-                    showToast('Đã bật quyền thông báo trình duyệt thành công!', 'success');
-                } else {
-                    showToast('Bạn đã từ chối quyền thông báo trình duyệt.', 'warning');
-                }
-            });
-        }
-
-        function updateNotifButtonUI() {
-            if (!('Notification' in window)) return;
-            const textEl = document.getElementById('notif-status-text');
-            if (Notification.permission === 'granted') {
-                textEl.textContent = 'Đã bật thông báo';
-            }
-        }
-
-        // =========================================================================
-        // 8. XUẤT FILE LỊCH (.ICS) ĐỂ ĐỒNG BỘ ĐIỆN THOẠI / GOOGLE CALENDAR
-        // =========================================================================
-        function exportToICS() {
-            const reminders = generateAllReminders();
-            if (reminders.length === 0) {
-                showToast('Chưa có lịch làm việc nào để xuất file (.ics)!', 'warning');
-                return;
-            }
-
-            const formatICSDate = (dateObj) => {
-                const y = dateObj.getFullYear();
-                const m = String(dateObj.getMonth() + 1).padStart(2, '0');
-                const d = String(dateObj.getDate()).padStart(2, '0');
-                const hh = String(dateObj.getHours()).padStart(2, '0');
-                const mm = String(dateObj.getMinutes()).padStart(2, '0');
-                return `${y}${m}${d}T${hh}${mm}00`;
-            };
-
-            let icsLines = [
-                'BEGIN:VCALENDAR',
-                'VERSION:2.0',
-                'PRODID:-//Nhac Cham Cong AI//VN',
-                'CALSCALE:GREGORIAN',
-                'METHOD:PUBLISH'
-            ];
-
-            reminders.forEach(r => {
-                const startStr = formatICSDate(r.triggerTime);
-                const endDt = new Date(r.triggerTime.getTime() + 5 * 60000);
-                const endStr = formatICSDate(endDt);
-
-                icsLines.push(
-                    'BEGIN:VEVENT',
-                    `UID:${r.id}@nhacchamcong.ai`,
-                    `DTSTAMP:${formatICSDate(new Date())}`,
-                    `DTSTART:${startStr}`,
-                    `DTEND:${endStr}`,
-                    `SUMMARY:⏰ ${r.title}`,
-                    `DESCRIPTION:${r.desc}`,
-                    'BEGIN:VALARM',
-                    'TRIGGER:-PT0M',
-                    'ACTION:DISPLAY',
-                    `DESCRIPTION:${r.title}`,
-                    'END:VALARM',
-                    'END:VEVENT'
-                );
-            });
-
-            icsLines.push('END:VCALENDAR');
-
-            const blob = new Blob([icsLines.join('\r\n')], { type: 'text/calendar;charset=utf-8' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = `Lich_Cham_Cong_${state.employeeName || 'NhanVien'}.ics`;
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-            URL.revokeObjectURL(url);
-
-            showToast('Đã tải xuống file lịch (.ics). Hãy mở file để thêm vào Lịch điện thoại!', 'success');
-        }
-
-        // =========================================================================
-        // 9. HỆ THỐNG THÔNG BÁO TOAST UI (KHÔNG DÙNG ALERT)
-        // =========================================================================
-        function showToast(message, type = 'info') {
-            const container = document.getElementById('toast-container');
-            const colors = {
-                success: 'bg-emerald-600 text-white',
-                error: 'bg-rose-600 text-white',
-                warning: 'bg-amber-500 text-white',
-                info: 'bg-slate-800 text-white'
-            };
-
-            const toast = document.createElement('div');
-            toast.className = `${colors[type] || colors.info} px-4 py-3 rounded-xl shadow-lg text-xs sm:text-sm font-medium flex items-center justify-between gap-3 pointer-events-auto transition-all duration-300`;
-            toast.innerHTML = `
-                <span>${message}</span>
-                <button onclick="this.parentElement.remove()" class="opacity-80 hover:opacity-100 font-bold">✕</button>
-            `;
-            container.appendChild(toast);
-
-            setTimeout(() => {
-                toast.style.opacity = '0';
-                setTimeout(() => toast.remove(), 300);
-            }, 4500);
-        }
-
-        // Khởi chạy ứng dụng khi tải xong trang
-        window.onload = function () {
-            lucide.createIcons();
-            loadState();
-            updateNotifButtonUI();
-            updateRealTimeLoop();
-            setInterval(updateRealTimeLoop, 1000);
-        };
-    </script>
+      });
+
+      const next = allAlarms.find(a => a.time > now);
+      const labelEl = document.getElementById("nextAlarmLabel");
+      const timerEl = document.getElementById("countdownTimer");
+      const subEl = document.getElementById("nextAlarmSub");
+
+      if (!next) {
+        labelEl.textContent = "Không có mốc chấm công sắp tới";
+        timerEl.textContent = "--:--:--";
+        subEl.textContent = "Hãy cập nhật ảnh lịch tuần mới khi có lịch";
+        return;
+      }
+
+      const diffSec = Math.max(0, Math.floor((next.time - now) / 1000));
+      const h = String(Math.floor(diffSec / 3600)).padStart(2, "0");
+      const m = String(Math.floor((diffSec % 3600) / 60)).padStart(2, "0");
+      const s = String(diffSec % 60).padStart(2, "0");
+
+      labelEl.textContent = `Sắp tới: ${next.label} lúc ${formatTime(next.time)}`;
+      timerEl.textContent = `${h}:${m}:${s}`;
+      subEl.textContent = `Ngày ${next.shift.date} • Ca ${next.shift.shiftName} (${next.shift.start} - ${next.shift.end})`;
+    }
+
+    function playBeep() {
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(880, audioCtx.currentTime);
+        gain.gain.setValueAtTime(0.3, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.45);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.45);
+      } catch (e) {}
+    }
+
+    function triggerAlarm(text) {
+      document.getElementById("alarmModalText").textContent = text;
+      document.getElementById("alarmModal").style.display = "flex";
+      playBeep();
+      if (alarmInterval) clearInterval(alarmInterval);
+      alarmInterval = setInterval(playBeep, 900);
+
+      if ("Notification" in window && Notification.permission === "granted") {
+        new Notification("Nhắc Chấm Công!", { body: text });
+      }
+    }
+
+    function testAlarm() {
+      triggerAlarm("Kiểm tra chuông nhắc chấm công!");
+    }
+
+    function stopAlarm() {
+      document.getElementById("alarmModal").style.display = "none";
+      if (alarmInterval) {
+        clearInterval(alarmInterval);
+        alarmInterval = null;
+      }
+    }
+
+    function requestNotificationPermission() {
+      if (!("Notification" in window)) {
+        alert("Trình duyệt này không hỗ trợ thông báo đẩy.");
+        return;
+      }
+      Notification.requestPermission().then(perm => {
+        alert(perm === "granted" ? "Đã bật quyền thông báo!" : "Bạn chưa cấp quyền thông báo.");
+      });
+    }
+
+    function toICSDate(dt) {
+      const pad = n => String(n).padStart(2, "0");
+      return `${dt.getFullYear()}${pad(dt.getMonth() + 1)}${pad(dt.getDate())}T${pad(dt.getHours())}${pad(dt.getMinutes())}00`;
+    }
+
+    function exportICS() {
+      if (shifts.length === 0) {
+        alert("Chưa có ca làm việc nào để xuất file lịch.");
+        return;
+      }
+      let lines = [
+        "BEGIN:VCALENDAR",
+        "VERSION:2.0",
+        "PRODID:-//NhacChamCong//VN",
+        "CALSCALE:GREGORIAN"
+      ];
+
+      shifts.forEach(shift => {
+        const alarms = computeAlarmsForShift(shift);
+        alarms.forEach(a => {
+          const dtStart = toICSDate(a.time);
+          const dtEnd = toICSDate(new Date(a.time.getTime() + 5 * 60000));
+          lines.push(
+            "BEGIN:VEVENT",
+            `UID:${a.id}@nhacchamcong.local`,
+            `DTSTAMP:${toICSDate(new Date())}`,
+            `DTSTART:${dtStart}`,
+            `DTEND:${dtEnd}`,
+            `SUMMARY:Chấm công - ${a.label} (${shift.shiftName})`,
+            `DESCRIPTION:Nhắc chấm công tự động cho ca ${shift.shiftName} (${shift.start} - ${shift.end})`,
+            "BEGIN:VALARM",
+            "TRIGGER:PT0M",
+            "ACTION:DISPLAY",
+            `DESCRIPTION:Chấm công - ${a.label}`,
+            "END:VALARM",
+            "END:VEVENT"
+          );
+        });
+      });
+
+      lines.push("END:VCALENDAR");
+      const blob = new Blob([lines.join("\r\n")], { type: "text/calendar;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "lich-nhac-cham-cong.ics";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    init();
+  </script>
 </body>
 </html>
