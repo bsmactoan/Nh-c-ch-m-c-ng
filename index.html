@@ -15,6 +15,8 @@
       --primary-dark: #115e59;
       --accent: #d97706;
       --danger: #dc2626;
+      --gcal: #1a73e8;
+      --outlook: #0078d4;
       --bg: #f8fafc;
       --card: #ffffff;
       --text: #0f172a;
@@ -82,14 +84,13 @@
       min-height: 44px; padding: 10px 16px;
       border: none; border-radius: 10px;
       font-size: 0.92rem; font-weight: 600; cursor: pointer;
-      transition: 0.15s; white-space: nowrap;
+      transition: 0.15s; white-space: nowrap; text-decoration: none;
       -webkit-tap-highlight-color: transparent; touch-action: manipulation;
     }
     .btn:active { transform: scale(0.98); }
     .btn-primary { background: var(--primary); color: #fff; }
     .btn-primary:disabled { background: #94a3b8; cursor: not-allowed; }
     .btn-outline { background: #fff; color: var(--text); border: 1px solid #cbd5e1; }
-    .btn-accent { background: var(--accent); color: #fff; }
     .btn-danger { background: #fee2e2; color: var(--danger); }
     .btn-sm { min-height: 36px; padding: 6px 12px; font-size: 0.82rem; border-radius: 8px; }
 
@@ -114,19 +115,41 @@
       display: none; border: 1px solid var(--border);
     }
 
-    .shift-item { border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-bottom: 10px; background: #fff; }
-    .shift-item.past { opacity: 0.55; }
+    .shift-item { border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-bottom: 12px; background: #fff; }
+    .shift-item.past { opacity: 0.58; }
     .shift-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 8px; }
     .shift-edit { display: flex; flex-wrap: wrap; gap: 6px; flex: 1; align-items: center; min-width: 0; }
     .shift-edit input { padding: 6px 8px; flex: 1 1 105px; min-width: 0; }
     .shift-edit input[type="date"] { flex: 1 1 150px; }
     .shift-edit .arrow { flex: 0 0 auto; color: var(--muted); }
-    .shift-name { font-size: 0.82rem; color: #475569; margin-bottom: 6px; }
-    .alarm-tags { display: flex; flex-wrap: wrap; gap: 6px; }
-    .alarm-tag { font-size: 0.78rem; padding: 4px 8px; border-radius: 8px; background: #f1f5f9; color: #334155; font-variant-numeric: tabular-nums; }
+    .shift-name { font-size: 0.84rem; color: #475569; margin-bottom: 8px; }
+
+    .alarm-list { display: flex; flex-direction: column; gap: 6px; }
+    .alarm-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+      padding: 7px 10px; border-radius: 10px; background: #f8fafc; border: 1px solid #e2e8f0;
+    }
+    .alarm-row.passed { opacity: 0.5; }
+    .alarm-tag {
+      font-size: 0.82rem; padding: 3px 8px; border-radius: 8px;
+      background: #f1f5f9; color: #334155; font-variant-numeric: tabular-nums;
+    }
     .alarm-tag.in { background: #e0f2fe; color: #0369a1; }
     .alarm-tag.out { background: #fef3c7; color: #92400e; }
-    .alarm-tag.passed { opacity: 0.45; text-decoration: line-through; }
+    .alarm-row.passed .alarm-tag { text-decoration: line-through; }
+
+    .cal-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+    .btn-cal {
+      display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+      min-height: 34px; padding: 5px 10px; border-radius: 8px;
+      font-size: 0.78rem; font-weight: 600; text-decoration: none; cursor: pointer;
+      transition: 0.15s; white-space: nowrap;
+      -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+    }
+    .btn-cal:active { transform: scale(0.97); }
+    .btn-gcal { background: #eff6ff; color: var(--gcal); border: 1px solid #bfdbfe; }
+    .btn-outlook { background: #f0f9ff; color: var(--outlook); border: 1px solid #bae6fd; }
+    .btn-cal.added { background: #dcfce7; color: #166534; border-color: #86efac; }
 
     .status-msg { padding: 10px 12px; border-radius: 10px; font-size: 0.86rem; margin-top: 10px; display: none; word-break: break-word; white-space: pre-line; }
     .status-error { background: #fee2e2; color: #991b1b; border: 1px solid #fecaca; }
@@ -137,15 +160,13 @@
     details.help summary { cursor: pointer; font-weight: 600; color: var(--primary-dark); padding: 6px 0; }
     details.help ul { margin: 6px 0 0 0; padding-left: 20px; }
     details.help li { margin-bottom: 4px; }
-    .check { display: flex; align-items: center; gap: 8px; font-size: 0.85rem; font-weight: 500; margin: 10px 0 0 0; }
-    .check input { width: 20px; height: 20px; }
   </style>
 </head>
 <body>
   <div class="container">
     <header>
       <h1>Nhắc Chấm Công Hàng Ngày</h1>
-      <p>Đọc ảnh lịch làm việc &amp; xuất file lịch (.ics) nhắc chấm công sang điện thoại</p>
+      <p>Quét ảnh lịch làm việc &amp; mở thẳng Google Calendar / Outlook (Teams) để lưu nhắc</p>
     </header>
 
     <!-- 1. API KEY -->
@@ -186,53 +207,36 @@
       </details>
     </div>
 
-    <!-- 3. XUẤT FILE LỊCH -->
-    <div class="card">
-      <h2><span>3. Xuất lịch nhắc sang điện thoại (.ics)</span></h2>
-      <div class="row">
-        <button type="button" class="btn btn-accent" id="addToCalBtn">Thêm vào lịch điện thoại</button>
-        <button type="button" class="btn btn-outline" id="downloadIcsBtn">Tải file .ics</button>
-      </div>
-      <label class="check"><input type="checkbox" id="onlyFutureChk" checked /> Chỉ xuất các mốc chưa qua</label>
-      <div id="toolStatus" class="status-msg"></div>
-
-      <div class="hint">
-        Mỗi ca tạo 4 mốc nhắc (<strong>-10p, -5p</strong> đầu ca &amp; <strong>+5p, +10p</strong> cuối ca). Nếu có cả <strong>SÁNG</strong> và <strong>CHIỀU</strong>, hệ thống tự gộp chỉ nhắc đầu ca sáng và cuối ca chiều. Nhập lại cùng một tuần sẽ cập nhật mốc cũ, không bị nhân đôi.
-      </div>
-
-      <details class="help">
-        <summary>Hướng dẫn thêm vào Lịch iPhone</summary>
-        <ul>
-          <li>Bấm <strong>Thêm vào lịch điện thoại</strong> → chọn <strong>Lịch (Calendar)</strong> → <strong>Thêm tất cả</strong>.</li>
-          <li>Nếu không thấy mục Lịch: bấm <strong>Tải file .ics</strong>, mở file trong ứng dụng Tệp rồi chọn <strong>Thêm tất cả</strong>.</li>
-        </ul>
-      </details>
-      <details class="help">
-        <summary>Hướng dẫn thêm vào Lịch Android</summary>
-        <ul>
-          <li>Bấm <strong>Thêm vào lịch điện thoại</strong> và chọn <strong>Google Calendar</strong>. Nếu không có, bấm <strong>Tải file .ics</strong> rồi mở file từ thông báo tải xuống.</li>
-          <li>Nếu lịch không báo đúng giờ: vào Google Calendar → Cài đặt → chọn lịch → đặt thông báo mặc định là <strong>lúc diễn ra sự kiện</strong>, và tắt tối ưu hóa pin cho ứng dụng Lịch.</li>
-        </ul>
-      </details>
-    </div>
-
-    <!-- 4. DANH SÁCH CA -->
+    <!-- 3. DANH SÁCH CA & MỞ THẲNG LỊCH -->
     <div class="card">
       <h2>
-        <span>4. Danh sách ca làm việc của bạn</span>
+        <span>3. Danh sách ca &amp; Lưu thẳng vào Lịch</span>
         <div style="display:flex; gap:6px; flex-wrap: wrap;">
           <button type="button" class="btn btn-outline btn-sm" id="addShiftBtn">+ Thêm ca</button>
           <button type="button" class="btn btn-outline btn-sm" id="clearPastBtn">Xóa ca đã qua</button>
           <button type="button" class="btn btn-danger btn-sm" id="clearAllBtn">Xóa hết</button>
         </div>
       </h2>
+      <div class="hint" style="margin-top: 0; margin-bottom: 10px;">
+        Chạm <strong>Google Calendar</strong> hoặc <strong>Outlook (Teams)</strong> cạnh từng mốc để mở thẳng màn hình lưu sự kiện. Nút đã bấm sẽ tự chuyển xanh (✓) để dễ theo dõi.
+      </div>
+      <div id="toolStatus" class="status-msg" style="margin-bottom: 10px;"></div>
       <div id="shiftsContainer"></div>
+
+      <details class="help">
+        <summary>Mẹo để Teams / Outlook &amp; Google Calendar báo chuông đúng giờ</summary>
+        <ul>
+          <li>Khi màn hình lưu sự kiện mở ra, hãy chọn nhắc nhở là <strong>Đúng giờ / 0 phút (At time of event)</strong> (vì các mốc đã trừ sẵn -10p, -5p và cộng sẵn +5p, +10p).</li>
+          <li><strong>Outlook (Teams):</strong> Mở bằng tài khoản công ty (Microsoft 365) sẽ tự đồng bộ sang Calendar trong Microsoft Teams.</li>
+          <li><strong>Để Teams trên điện thoại kêu chuông to:</strong> Vào <em>Cài đặt điện thoại → Ứng dụng → Teams → Thông báo → Cuộc họp/Lịch</em> để đổi nhạc chuông dài và tắt tối ưu hóa pin cho Teams.</li>
+        </ul>
+      </details>
     </div>
 
-    <!-- 5. QUY ƯỚC MÃ CA -->
+    <!-- 4. QUY ƯỚC MÃ CA -->
     <div class="card">
       <h2>
-        <span>5. Quy ước mã ca / khung giờ</span>
+        <span>4. Quy ước mã ca / khung giờ</span>
         <button type="button" class="btn btn-outline btn-sm" id="resetCodesBtn">Khôi phục mặc định</button>
       </h2>
       <div id="shiftCodesList" class="shift-codes"></div>
@@ -262,6 +266,7 @@
       STAFF_NAME: "cc_staff_name",
       SHIFT_CODES: "cc_shift_codes_v2",
       SHIFTS: "cc_shifts_v2",
+      ADDED_LINKS: "cc_added_links_v1",
       KEY_RESET: "cc_key_reset_v3"
     };
 
@@ -339,6 +344,8 @@
     if (!Array.isArray(shifts)) shifts = [];
     shifts = shifts.filter(s => s && isValidDateStr(s.date) && isValidTimeStr(s.start) && isValidTimeStr(s.end))
                    .map(s => ({ ...s, id: s.id != null ? String(s.id) : newId() }));
+    let addedLinks = safeJsonParse(store.get(STORAGE_KEYS.ADDED_LINKS), {});
+    if (typeof addedLinks !== "object" || Array.isArray(addedLinks)) addedLinks = {};
 
     let compressedBase64 = null;
 
@@ -371,8 +378,6 @@
 
       $("toggleKeyBtn").addEventListener("click", toggleKeyVisibility);
       $("saveKeyBtn").addEventListener("click", saveApiKey);
-      $("addToCalBtn").addEventListener("click", () => exportICS(true));
-      $("downloadIcsBtn").addEventListener("click", () => exportICS(false));
       $("scheduleImageInput").addEventListener("change", handleImageSelect);
       $("analyzeBtn").addEventListener("click", analyzeSchedule);
       $("resetCodesBtn").addEventListener("click", resetDefaultCodes);
@@ -388,7 +393,18 @@
       });
       $("shiftsContainer").addEventListener("click", e => {
         const btn = e.target.closest("[data-del]");
-        if (btn) removeShift(btn.dataset.del);
+        if (btn) { removeShift(btn.dataset.del); return; }
+        const calLink = e.target.closest("[data-added-key]");
+        if (calLink) {
+          const k = calLink.dataset.addedKey;
+          addedLinks[k] = Date.now();
+          pruneAddedLinks();
+          store.set(STORAGE_KEYS.ADDED_LINKS, JSON.stringify(addedLinks));
+          calLink.classList.add("added");
+          if (!calLink.textContent.startsWith("✓")) {
+            calLink.textContent = "✓ " + calLink.textContent.trim();
+          }
+        }
       });
 
       document.addEventListener("visibilitychange", () => {
@@ -398,6 +414,13 @@
       renderShiftCodes();
       renderShifts();
       setInterval(refreshShiftsIfIdle, 60000);
+    }
+
+    function pruneAddedLinks() {
+      const cutoff = Date.now() - 30 * 86400000;
+      Object.keys(addedLinks).forEach(k => {
+        if (typeof addedLinks[k] !== "number" || addedLinks[k] < cutoff) delete addedLinks[k];
+      });
     }
 
     function setupAppleIcon() {
@@ -744,7 +767,7 @@ Chỉ trả về JSON thuần theo đúng cấu trúc mảng sau, không giải 
         if (kept.length) msg += `\nGiữ lại ${kept.length} ca khác đã có sẵn.`;
         if (dropped) msg += `\n${dropped} ô không đọc được ngày/giờ nên bị bỏ qua, hãy thêm thủ công nếu cần.`;
         if (farDays) msg += `\nCảnh báo: ${farDays} ngày cách hôm nay hơn 45 ngày, có thể AI đọc sai ngày/năm. Hãy kiểm tra kỹ.`;
-        msg += "\nHãy kiểm tra lại giờ ở mục 4 rồi bấm Thêm vào lịch điện thoại ở mục 3.";
+        msg += "\nHãy kiểm tra giờ ở mục 3 rồi bấm Google Calendar hoặc Outlook (Teams) cạnh từng mốc để lưu.";
         showStatus(msg, "success");
       } catch (err) {
         showStatus("Lỗi: " + (err.message || err), "error");
@@ -752,6 +775,42 @@ Chỉ trả về JSON thuần theo đúng cấu trúc mảng sau, không giải 
         btn.disabled = false;
         btn.textContent = "Quét lịch & Tạo mốc chấm công";
       }
+    }
+
+    /* ================= TẠO LINK LỊCH TRỰC TIẾP ================= */
+    function toGoogleUTC(dt) {
+      return `${dt.getUTCFullYear()}${pad(dt.getUTCMonth() + 1)}${pad(dt.getUTCDate())}T${pad(dt.getUTCHours())}${pad(dt.getUTCMinutes())}${pad(dt.getUTCSeconds())}Z`;
+    }
+
+    function toOutlookUTC(dt) {
+      return dt.toISOString().replace(/\.\d{3}Z$/, "Z");
+    }
+
+    function buildGoogleCalUrl(a) {
+      const start = toGoogleUTC(a.time);
+      const end = toGoogleUTC(new Date(a.time.getTime() + 5 * 60000));
+      const params = new URLSearchParams({
+        action: "TEMPLATE",
+        text: `⏰ Chấm công - ${a.label} (${a.shift.shiftName})`,
+        dates: `${start}/${end}`,
+        details: `Nhắc chấm công cho ${a.shift.shiftName} (${a.shift.start} - ${a.shift.end})`,
+        trp: "false"
+      });
+      return `https://calendar.google.com/calendar/render?${params.toString()}`;
+    }
+
+    function buildOutlookUrl(a) {
+      const startdt = toOutlookUTC(a.time);
+      const enddt = toOutlookUTC(new Date(a.time.getTime() + 5 * 60000));
+      const params = new URLSearchParams({
+        path: "/calendar/action/compose",
+        rru: "addevent",
+        subject: `⏰ Chấm công - ${a.label} (${a.shift.shiftName})`,
+        startdt,
+        enddt,
+        body: `Nhắc chấm công cho ${a.shift.shiftName} (${a.shift.start} - ${a.shift.end})`
+      });
+      return `https://outlook.office.com/calendar/0/deeplink/compose?${params.toString()}`;
     }
 
     /* ================= DANH SÁCH CA ================= */
@@ -814,8 +873,22 @@ Chỉ trả về JSON thuần theo đúng cấu trúc mảng sau, không giải 
               <button type="button" class="btn btn-danger btn-sm" data-del="${id}">Xóa</button>
             </div>
             <div class="shift-name">${escapeHtml(formatDateVN(shift.date))} • <strong>${escapeHtml(shift.shiftName)}</strong></div>
-            <div class="alarm-tags">
-              ${alarms.map(a => `<span class="alarm-tag ${a.type} ${a.time < now ? "passed" : ""}">${escapeHtml(a.label)}: <strong>${formatTime(a.time)}</strong></span>`).join("")}
+            <div class="alarm-list">
+              ${alarms.map(a => {
+                const passed = a.time < now;
+                const gKey = `${a.id}_gcal`;
+                const oKey = `${a.id}_outlook`;
+                const gAdded = !!addedLinks[gKey];
+                const oAdded = !!addedLinks[oKey];
+                return `
+                  <div class="alarm-row ${passed ? "passed" : ""}">
+                    <span class="alarm-tag ${a.type}">${escapeHtml(a.label)}: <strong>${formatTime(a.time)}</strong></span>
+                    <div class="cal-actions">
+                      <a class="btn-cal btn-gcal ${gAdded ? "added" : ""}" href="${escapeHtml(buildGoogleCalUrl(a))}" target="_blank" rel="noopener" data-added-key="${escapeHtml(gKey)}">${gAdded ? "✓ " : ""}Google Calendar</a>
+                      <a class="btn-cal btn-outlook ${oAdded ? "added" : ""}" href="${escapeHtml(buildOutlookUrl(a))}" target="_blank" rel="noopener" data-added-key="${escapeHtml(oKey)}">${oAdded ? "✓ " : ""}Outlook (Teams)</a>
+                    </div>
+                  </div>`;
+              }).join("")}
             </div>
           </div>`;
       }).join("");
@@ -862,101 +935,6 @@ Chỉ trả về JSON thuần theo đúng cấu trúc mảng sau, không giải 
       if (!confirm("Xóa toàn bộ danh sách ca hiện tại?")) return;
       shifts = [];
       saveShifts(); renderShifts();
-    }
-
-    /* ================= XUẤT FILE LỊCH (.ics) ================= */
-    function toICSUTC(dt) {
-      return `${dt.getUTCFullYear()}${pad(dt.getUTCMonth() + 1)}${pad(dt.getUTCDate())}T${pad(dt.getUTCHours())}${pad(dt.getUTCMinutes())}${pad(dt.getUTCSeconds())}Z`;
-    }
-
-    function escapeICS(str) {
-      return String(str == null ? "" : str)
-        .replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,")
-        .replace(/\r?\n/g, "\\n");
-    }
-
-    function foldLine(line) {
-      const enc = new TextEncoder();
-      if (enc.encode(line).length <= 75) return line;
-      const out = [];
-      let cur = "", bytes = 0;
-      for (const ch of line) {
-        const b = enc.encode(ch).length;
-        if (bytes + b > 75) { out.push(cur); cur = " " + ch; bytes = 1 + b; }
-        else { cur += ch; bytes += b; }
-      }
-      out.push(cur);
-      return out.join("\r\n");
-    }
-
-    function buildICS(onlyFuture) {
-      const now = new Date();
-      const seq = Math.floor(Date.now() / 60000);
-      const lines = [
-        "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//NhacChamCong//VN",
-        "CALSCALE:GREGORIAN", "METHOD:PUBLISH", "X-WR-CALNAME:Nhắc chấm công"
-      ];
-      let count = 0;
-      shifts.forEach(shift => {
-        computeAlarmsForShift(shift).forEach(a => {
-          if (onlyFuture && a.time <= now) return;
-          count++;
-          lines.push(
-            "BEGIN:VEVENT",
-            `UID:${a.id}@nhacchamcong.local`,
-            `DTSTAMP:${toICSUTC(now)}`,
-            `SEQUENCE:${seq}`,
-            `DTSTART:${toICSUTC(a.time)}`,
-            `DTEND:${toICSUTC(new Date(a.time.getTime() + 5 * 60000))}`,
-            `SUMMARY:${escapeICS(`⏰ Chấm công - ${a.label} (${shift.shiftName})`)}`,
-            `DESCRIPTION:${escapeICS(`Nhắc chấm công cho ${shift.shiftName} (${shift.start} - ${shift.end})`)}`,
-            "TRANSP:TRANSPARENT",
-            "BEGIN:VALARM", "TRIGGER:-PT0M", "ACTION:DISPLAY",
-            `DESCRIPTION:${escapeICS(`Chấm công - ${a.label}`)}`,
-            "END:VALARM",
-            "END:VEVENT"
-          );
-        });
-      });
-      lines.push("END:VCALENDAR");
-      return { text: lines.map(foldLine).join("\r\n") + "\r\n", count };
-    }
-
-    async function exportICS(preferShare) {
-      if (shifts.length === 0) {
-        showStatus("Chưa có ca làm việc nào để xuất file lịch.", "error", "toolStatus");
-        return;
-      }
-      const { text, count } = buildICS($("onlyFutureChk").checked);
-      if (count === 0) {
-        showStatus("Không còn mốc nào sắp tới để xuất. Bỏ chọn \"Chỉ xuất các mốc chưa qua\" nếu muốn xuất cả mốc đã qua.", "error", "toolStatus");
-        return;
-      }
-      const fileName = "lich-nhac-cham-cong.ics";
-
-      if (preferShare && navigator.canShare && window.File) {
-        try {
-          const file = new File([text], fileName, { type: "text/calendar" });
-          if (navigator.canShare({ files: [file] })) {
-            await navigator.share({ files: [file], title: "Lịch nhắc chấm công" });
-            showStatus(`Đã chuẩn bị ${count} mốc nhắc. Hãy chọn ứng dụng Lịch để thêm.`, "success", "toolStatus");
-            return;
-          }
-        } catch (e) {
-          if (e && e.name === "AbortError") return;
-        }
-      }
-
-      const blob = new Blob([text], { type: "text/calendar;charset=utf-8" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = fileName;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      setTimeout(() => URL.revokeObjectURL(url), 30000);
-      showStatus(`Đã tạo file với ${count} mốc nhắc. Hãy mở file vừa tải để thêm vào Lịch.`, "success", "toolStatus");
     }
 
     init();
