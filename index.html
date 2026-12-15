@@ -2,16 +2,17 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="theme-color" content="#0f766e" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Chấm công" />
   <title>Nhắc Chấm Công Thông Minh</title>
   <style>
     :root {
       --primary: #0f766e;
       --primary-dark: #115e59;
-      --primary-light: #ccfbf1;
       --accent: #d97706;
       --danger: #dc2626;
       --bg: #f8fafc;
@@ -22,17 +23,15 @@
       --radius: 14px;
     }
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    html { -webkit-text-size-adjust: 100%; }
     body {
       margin: 0;
-      padding: 16px;
+      padding: calc(16px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left));
       background: var(--bg);
       color: var(--text);
       line-height: 1.5;
     }
-    .container {
-      max-width: 720px;
-      margin: 0 auto 48px auto;
-    }
+    .container { max-width: 720px; margin: 0 auto 48px auto; }
     header {
       background: linear-gradient(135deg, #0f766e, #0d9488);
       color: #fff;
@@ -58,424 +57,592 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
       color: var(--primary-dark);
     }
-    label {
-      display: block;
-      font-size: 0.85rem;
-      font-weight: 600;
-      margin-bottom: 6px;
-      color: #334155;
-    }
+    label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 6px; color: #334155; }
+    /* 16px để iOS không tự zoom khi chạm vào ô nhập */
     input[type="text"], input[type="password"], input[type="date"], input[type="time"], select {
       width: 100%;
+      min-height: 44px;
       padding: 10px 12px;
       border: 1px solid #cbd5e1;
       border-radius: 10px;
-      font-size: 0.95rem;
+      font-size: 16px;
       background: #fff;
       color: var(--text);
     }
     input:focus { outline: 2px solid var(--primary); border-color: transparent; }
 
-    .row { display: flex; gap: 8px; align-items: center; }
-    .row > * { flex: 1; }
+    .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .row > * { flex: 1; min-width: 0; }
     .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      padding: 10px 16px;
-      border: none;
-      border-radius: 10px;
-      font-size: 0.92rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: 0.15s;
-      white-space: nowrap;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      min-height: 44px; padding: 10px 16px;
+      border: none; border-radius: 10px;
+      font-size: 0.92rem; font-weight: 600; cursor: pointer;
+      transition: 0.15s; white-space: nowrap;
+      -webkit-tap-highlight-color: transparent; touch-action: manipulation;
     }
     .btn:active { transform: scale(0.98); }
     .btn-primary { background: var(--primary); color: #fff; }
-    .btn-primary:hover { background: var(--primary-dark); }
     .btn-primary:disabled { background: #94a3b8; cursor: not-allowed; }
     .btn-outline { background: #fff; color: var(--text); border: 1px solid #cbd5e1; }
     .btn-accent { background: var(--accent); color: #fff; }
     .btn-danger { background: #fee2e2; color: var(--danger); }
-    .btn-sm { padding: 6px 10px; font-size: 0.82rem; border-radius: 8px; }
+    .btn-sm { min-height: 36px; padding: 6px 12px; font-size: 0.82rem; border-radius: 8px; }
 
     .hint { font-size: 0.8rem; color: var(--muted); margin-top: 6px; }
-    .badge {
-      display: inline-block;
-      padding: 2px 8px;
-      border-radius: 999px;
-      font-size: 0.76rem;
-      font-weight: 600;
-    }
+    .hint a { color: var(--primary-dark); }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.76rem; font-weight: 600; }
     .badge-ok { background: #dcfce7; color: #166534; }
     .badge-warn { background: #fef3c7; color: #92400e; }
 
-    .countdown-box {
-      background: #f0fdfa;
-      border: 1px solid #99f6e4;
-      border-radius: 12px;
-      padding: 14px;
-      text-align: center;
-      margin-bottom: 12px;
-    }
-    .countdown-time {
-      font-size: 1.85rem;
-      font-weight: 800;
-      color: var(--primary-dark);
-      font-variant-numeric: tabular-nums;
-      margin: 4px 0;
-    }
-
-    .shift-codes {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-bottom: 10px;
-    }
+    .shift-codes { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
     .code-chip {
-      background: #f1f5f9;
-      border: 1px solid #cbd5e1;
-      border-radius: 8px;
-      padding: 4px 8px;
-      font-size: 0.82rem;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
+      background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 8px;
+      padding: 4px 8px; font-size: 0.82rem; display: inline-flex; align-items: center; gap: 6px;
     }
     .code-chip button {
-      border: none;
-      background: none;
-      color: var(--danger);
-      font-weight: bold;
-      cursor: pointer;
-      padding: 0 2px;
+      border: none; background: none; color: var(--danger); font-weight: bold;
+      cursor: pointer; padding: 4px 6px; font-size: 1rem; line-height: 1;
     }
 
     .preview-img {
-      max-width: 100%;
-      max-height: 240px;
-      border-radius: 10px;
-      margin-top: 10px;
-      display: none;
-      border: 1px solid var(--border);
+      max-width: 100%; max-height: 240px; border-radius: 10px; margin-top: 10px;
+      display: none; border: 1px solid var(--border);
     }
 
-    .shift-item {
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px;
-      margin-bottom: 10px;
-      background: #fff;
-    }
-    .shift-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-bottom: 8px;
-    }
-    .alarm-tags {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
-    .alarm-tag {
-      font-size: 0.78rem;
-      padding: 4px 8px;
-      border-radius: 8px;
-      background: #f1f5f9;
-      color: #334155;
-      font-variant-numeric: tabular-nums;
-    }
+    .shift-item { border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-bottom: 10px; background: #fff; }
+    .shift-item.past { opacity: 0.55; }
+    .shift-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 8px; }
+    .shift-edit { display: flex; flex-wrap: wrap; gap: 6px; flex: 1; align-items: center; min-width: 0; }
+    .shift-edit input { padding: 6px 8px; flex: 1 1 105px; min-width: 0; }
+    .shift-edit input[type="date"] { flex: 1 1 150px; }
+    .shift-edit .arrow { flex: 0 0 auto; color: var(--muted); }
+    .shift-name { font-size: 0.82rem; color: #475569; margin-bottom: 6px; }
+    .alarm-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+    .alarm-tag { font-size: 0.78rem; padding: 4px 8px; border-radius: 8px; background: #f1f5f9; color: #334155; font-variant-numeric: tabular-nums; }
     .alarm-tag.in { background: #e0f2fe; color: #0369a1; }
     .alarm-tag.out { background: #fef3c7; color: #92400e; }
     .alarm-tag.passed { opacity: 0.45; text-decoration: line-through; }
 
-    .status-msg {
-      padding: 10px 12px;
-      border-radius: 10px;
-      font-size: 0.86rem;
-      margin-top: 10px;
-      display: none;
-      word-break: break-word;
-    }
+    .status-msg { padding: 10px 12px; border-radius: 10px; font-size: 0.86rem; margin-top: 10px; display: none; word-break: break-word; white-space: pre-line; }
     .status-error { background: #fee2e2; color: #991b1b; border: 1px solid #fecaca; }
     .status-success { background: #dcfce7; color: #166534; border: 1px solid #bbf7d0; }
+    .status-info { background: #e0f2fe; color: #075985; border: 1px solid #bae6fd; }
 
-    .modal-overlay {
-      position: fixed;
-      inset: 0;
-      background: rgba(15, 23, 42, 0.72);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-      z-index: 9999;
-    }
-    .modal-card {
-      background: #fff;
-      border-radius: 16px;
-      padding: 24px;
-      max-width: 380px;
-      width: 100%;
-      text-align: center;
-      box-shadow: 0 20px 40px rgba(0,0,0,0.3);
-    }
-    .modal-card h3 { margin: 0 0 8px 0; color: var(--danger); font-size: 1.3rem; }
+    details.help { margin-top: 12px; font-size: 0.85rem; color: #334155; }
+    details.help summary { cursor: pointer; font-weight: 600; color: var(--primary-dark); padding: 6px 0; }
+    details.help ul { margin: 6px 0 0 0; padding-left: 20px; }
+    details.help li { margin-bottom: 4px; }
+    .check { display: flex; align-items: center; gap: 8px; font-size: 0.85rem; font-weight: 500; margin: 10px 0 0 0; }
+    .check input { width: 20px; height: 20px; }
   </style>
 </head>
 <body>
   <div class="container">
     <header>
       <h1>Nhắc Chấm Công Hàng Ngày</h1>
-      <p>Nhắc tự động -10p, -5p đầu ca &amp; +5p, +10p cuối ca từ ảnh lịch làm việc</p>
+      <p>Đọc ảnh lịch làm việc &amp; xuất file lịch (.ics) nhắc chấm công sang điện thoại</p>
     </header>
 
-    <!-- 1. CẤU HÌNH API KEY -->
-    <div class="card">
+    <!-- 1. API KEY -->
+    <div class="card" id="apiKeyCard">
       <h2>
-        <span>1. Cấu hình Gemini API Key</span>
+        <span>1. Cấu hình API Key</span>
         <span id="keyStatusBadge" class="badge badge-warn">Chưa lưu Key</span>
       </h2>
       <div class="row">
-        <input type="password" id="apiKeyInput" placeholder="Dán Gemini API Key (bắt đầu bằng AIza...)" />
-        <button class="btn btn-outline btn-sm" style="flex: 0 0 auto;" onclick="toggleKeyVisibility()">Hiện</button>
-        <button class="btn btn-primary btn-sm" style="flex: 0 0 auto;" onclick="saveApiKey()">Lưu Key</button>
+        <input type="password" id="apiKeyInput" placeholder="Dán Gemini API Key của bạn" autocomplete="off" autocapitalize="off" spellcheck="false" />
+        <button id="toggleKeyBtn" type="button" class="btn btn-outline btn-sm" style="flex: 0 0 auto;">Hiện</button>
+        <button id="saveKeyBtn" type="button" class="btn btn-primary btn-sm" style="flex: 0 0 auto;">Lưu Key</button>
       </div>
       <div class="hint">
-        Key được lưu trực tiếp trên trình duyệt điện thoại của bạn. Lấy miễn phí tại
-        <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a>.
+        Dán API Key được cung cấp (hoặc tự tạo miễn phí tại <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a>) rồi bấm <strong>Lưu Key</strong>. Key chỉ lưu trên máy của bạn, chỉ cần nhập 1 lần.
       </div>
     </div>
 
-    <!-- 2. BỘ ĐẾM NHẮC NHỞ & ĐỒNG BỘ LỊCH -->
+    <!-- 2. QUÉT ẢNH -->
     <div class="card">
-      <h2>
-        <span>2. Theo dõi báo thức chấm công</span>
-        <button class="btn btn-outline btn-sm" onclick="testAlarm()">Test chuông</button>
-      </h2>
-      <div class="countdown-box">
-        <div id="nextAlarmLabel" style="font-size: 0.9rem; font-weight: 600; color: #0f766e;">
-          Chưa có mốc nhắc nhở sắp tới
-        </div>
-        <div id="countdownTimer" class="countdown-time">--:--:--</div>
-        <div id="nextAlarmSub" style="font-size: 0.8rem; color: #475569;">
-          Tải ảnh lịch làm việc bên dưới để tự động tạo báo thức
-        </div>
-      </div>
-      <div class="row">
-        <button class="btn btn-accent" onclick="exportICS()">Xuất file lịch (.ics) cho điện thoại</button>
-        <button class="btn btn-outline" onclick="requestNotificationPermission()">Bật thông báo</button>
-      </div>
-      <div class="hint">
-        Mẹo: Trên điện thoại, hãy bấm <strong>Xuất file lịch (.ics)</strong> và mở bằng Google Calendar / Lịch iPhone để chuông luôn kêu chuẩn ngay cả khi tắt màn hình.
-      </div>
-    </div>
-
-    <!-- 3. QUÉT ẢNH LỊCH LÀM VIỆC -->
-    <div class="card">
-      <h2><span>3. Cập nhật ảnh lịch làm việc tuần</span></h2>
+      <h2><span>2. Cập nhật ảnh lịch làm việc tuần</span></h2>
       <div style="margin-bottom: 12px;">
         <label for="staffNameInput">Tên của bạn trên bảng phân ca (bắt buộc):</label>
-        <input type="text" id="staffNameInput" placeholder="Ví dụ: Nguyễn Văn A hoặc Toàn" />
+        <input type="text" id="staffNameInput" placeholder="Ví dụ: BS LONG, BS NHI, BS LAN..." autocomplete="off" />
       </div>
-
       <div style="margin-bottom: 12px;">
         <label for="scheduleImageInput">Chọn hoặc chụp ảnh bảng lịch làm việc:</label>
-        <input type="file" id="scheduleImageInput" accept="image/*" onchange="handleImageSelect(event)" />
+        <input type="file" id="scheduleImageInput" accept="image/*" />
         <img id="imagePreview" class="preview-img" alt="Xem trước lịch làm việc" />
       </div>
-
-      <button id="analyzeBtn" class="btn btn-primary" style="width: 100%;" onclick="analyzeSchedule()">
-        Quét lịch &amp; Tạo báo thức tự động
-      </button>
+      <button id="analyzeBtn" type="button" class="btn btn-primary" style="width: 100%;">Quét lịch &amp; Tạo mốc chấm công</button>
       <div id="statusBox" class="status-msg"></div>
+      <details class="help">
+        <summary>Nâng cao</summary>
+        <label for="modelInput" style="margin-top:8px;">Tên model Gemini:</label>
+        <input type="text" id="modelInput" autocomplete="off" autocapitalize="off" spellcheck="false" />
+        <div class="hint">Đổi khi Google ngừng hỗ trợ model hiện tại.</div>
+      </details>
     </div>
 
-    <!-- 4. QUY ƯỚC MÃ CA -->
+    <!-- 3. XUẤT FILE LỊCH -->
     <div class="card">
-      <h2><span>4. Quy ước mã ca (tùy chỉnh nếu bảng dùng ký hiệu)</span></h2>
-      <div id="shiftCodesList" class="shift-codes"></div>
-      <div class="row" style="margin-top: 8px;">
-        <input type="text" id="newCodeKey" placeholder="Mã (vd: S)" style="max-width: 90px;" />
-        <input type="time" id="newCodeStart" value="07:30" />
-        <input type="time" id="newCodeEnd" value="16:30" />
-        <button class="btn btn-outline btn-sm" style="flex: 0 0 auto;" onclick="addShiftCode()">+ Thêm</button>
+      <h2><span>3. Xuất lịch nhắc sang điện thoại (.ics)</span></h2>
+      <div class="row">
+        <button type="button" class="btn btn-accent" id="addToCalBtn">Thêm vào lịch điện thoại</button>
+        <button type="button" class="btn btn-outline" id="downloadIcsBtn">Tải file .ics</button>
       </div>
+      <label class="check"><input type="checkbox" id="onlyFutureChk" checked /> Chỉ xuất các mốc chưa qua</label>
+      <div id="toolStatus" class="status-msg"></div>
+
+      <div class="hint">
+        Mỗi ca tạo 4 mốc nhắc (<strong>-10p, -5p</strong> đầu ca &amp; <strong>+5p, +10p</strong> cuối ca). Nếu có cả <strong>SÁNG</strong> và <strong>CHIỀU</strong>, hệ thống tự gộp chỉ nhắc đầu ca sáng và cuối ca chiều. Nhập lại cùng một tuần sẽ cập nhật mốc cũ, không bị nhân đôi.
+      </div>
+
+      <details class="help">
+        <summary>Hướng dẫn thêm vào Lịch iPhone</summary>
+        <ul>
+          <li>Bấm <strong>Thêm vào lịch điện thoại</strong> → chọn <strong>Lịch (Calendar)</strong> → <strong>Thêm tất cả</strong>.</li>
+          <li>Nếu không thấy mục Lịch: bấm <strong>Tải file .ics</strong>, mở file trong ứng dụng Tệp rồi chọn <strong>Thêm tất cả</strong>.</li>
+        </ul>
+      </details>
+      <details class="help">
+        <summary>Hướng dẫn thêm vào Lịch Android</summary>
+        <ul>
+          <li>Bấm <strong>Thêm vào lịch điện thoại</strong> và chọn <strong>Google Calendar</strong>. Nếu không có, bấm <strong>Tải file .ics</strong> rồi mở file từ thông báo tải xuống.</li>
+          <li>Nếu lịch không báo đúng giờ: vào Google Calendar → Cài đặt → chọn lịch → đặt thông báo mặc định là <strong>lúc diễn ra sự kiện</strong>, và tắt tối ưu hóa pin cho ứng dụng Lịch.</li>
+        </ul>
+      </details>
     </div>
 
-    <!-- 5. DANH SÁCH CA ĐÃ NHẬN DIỆN -->
+    <!-- 4. DANH SÁCH CA -->
     <div class="card">
       <h2>
-        <span>5. Danh sách ca làm việc của bạn</span>
-        <div style="display:flex; gap:6px;">
-          <button class="btn btn-outline btn-sm" onclick="addManualShift()">+ Thêm ca</button>
-          <button class="btn btn-danger btn-sm" onclick="clearAllShifts()">Xóa hết</button>
+        <span>4. Danh sách ca làm việc của bạn</span>
+        <div style="display:flex; gap:6px; flex-wrap: wrap;">
+          <button type="button" class="btn btn-outline btn-sm" id="addShiftBtn">+ Thêm ca</button>
+          <button type="button" class="btn btn-outline btn-sm" id="clearPastBtn">Xóa ca đã qua</button>
+          <button type="button" class="btn btn-danger btn-sm" id="clearAllBtn">Xóa hết</button>
         </div>
       </h2>
-      <div id="shiftsContainer">
-        <div class="hint" style="text-align:center; padding: 16px 0;">Chưa có ca làm việc nào.</div>
-      </div>
+      <div id="shiftsContainer"></div>
     </div>
-  </div>
 
-  <!-- MODAL CHUÔNG BÁO THỨC -->
-  <div id="alarmModal" class="modal-overlay">
-    <div class="modal-card">
-      <h3>ĐẾN GIỜ CHẤM CÔNG!</h3>
-      <p id="alarmModalText" style="font-weight: 600; font-size: 1.05rem; margin: 10px 0 18px 0;"></p>
-      <button class="btn btn-primary" style="width: 100%; padding: 12px;" onclick="stopAlarm()">
-        Đã hiểu &amp; Tắt chuông
-      </button>
+    <!-- 5. QUY ƯỚC MÃ CA -->
+    <div class="card">
+      <h2>
+        <span>5. Quy ước mã ca / khung giờ</span>
+        <button type="button" class="btn btn-outline btn-sm" id="resetCodesBtn">Khôi phục mặc định</button>
+      </h2>
+      <div id="shiftCodesList" class="shift-codes"></div>
+      <div class="row" style="margin-top: 8px;">
+        <input type="text" id="newCodeKey" placeholder="Mã (vd: PK6)" style="max-width: 120px;" autocapitalize="characters" />
+        <input type="time" id="newCodeStart" value="08:00" />
+        <input type="time" id="newCodeEnd" value="17:00" />
+        <button type="button" class="btn btn-outline btn-sm" style="flex: 0 0 auto;" id="addCodeBtn">+ Thêm</button>
+      </div>
     </div>
   </div>
 
   <script>
+    "use strict";
+
+    /* ================= CẤU HÌNH ================= */
+    const CONFIG = {
+      PROXY_URL: "",
+      DEFAULT_MODEL: "gemini-3.5-flash-lite",
+      REQUEST_TIMEOUT_MS: 60000,
+      MAX_IMAGE_SIDE: 2000
+    };
+
     const STORAGE_KEYS = {
       API_KEY: "cc_gemini_api_key",
+      MODEL: "cc_gemini_model",
       STAFF_NAME: "cc_staff_name",
-      SHIFT_CODES: "cc_shift_codes",
-      SHIFTS: "cc_shifts",
-      TRIGGERED: "cc_triggered_alarms"
+      SHIFT_CODES: "cc_shift_codes_v2",
+      SHIFTS: "cc_shifts_v2",
+      KEY_RESET: "cc_key_reset_v3"
     };
 
     const DEFAULT_CODES = {
-      "S": { start: "07:30", end: "11:30" },
-      "C": { start: "13:00", end: "17:00" },
-      "HC": { start: "07:30", end: "16:30" },
-      "F": { start: "07:30", end: "17:00" },
-      "T": { start: "17:00", end: "21:00" }
+      "7H15-16H15": { start: "07:15", end: "16:15" },
+      "7H30-16H30": { start: "07:30", end: "16:30" },
+      "7H30-17H00": { start: "07:30", end: "17:00" },
+      "8H00-17H00": { start: "08:00", end: "17:00" },
+      "8H00-17H15": { start: "08:00", end: "17:15" },
+      "8H15-17H15": { start: "08:15", end: "17:15" },
+      "8H30-18H00": { start: "08:30", end: "18:00" },
+      "8H30-17H30": { start: "08:30", end: "17:30" },
+      "9H00-18H00": { start: "09:00", end: "18:00" }
     };
 
-    let shiftCodes = JSON.parse(localStorage.getItem(STORAGE_KEYS.SHIFT_CODES) || "null") || { ...DEFAULT_CODES };
-    let shifts = JSON.parse(localStorage.getItem(STORAGE_KEYS.SHIFTS) || "[]");
-    let triggeredAlarms = JSON.parse(localStorage.getItem(STORAGE_KEYS.TRIGGERED) || "{}");
+    /* ================= TIỆN ÍCH ================= */
+    const $ = id => document.getElementById(id);
+    const pad = n => String(n).padStart(2, "0");
+
+    const store = {
+      get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+      set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} },
+      remove(k) { try { localStorage.removeItem(k); } catch (e) {} }
+    };
+
+    function safeJsonParse(raw, fallback) {
+      try {
+        const parsed = JSON.parse(raw);
+        return parsed !== null && parsed !== undefined ? parsed : fallback;
+      } catch (e) { return fallback; }
+    }
+
+    function escapeHtml(str) {
+      return String(str == null ? "" : str)
+        .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+    }
+
+    const isValidDateStr = d => /^\d{4}-\d{2}-\d{2}$/.test(d || "");
+    const isValidTimeStr = t => /^\d{2}:\d{2}$/.test(t || "");
+
+    function localDateStr(d = new Date()) {
+      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+    }
+
+    function formatDateVN(s) {
+      if (!isValidDateStr(s)) return s;
+      const [y, m, d] = s.split("-").map(Number);
+      const wd = ["CN", "T2", "T3", "T4", "T5", "T6", "T7"][new Date(y, m - 1, d).getDay()];
+      return `${wd}, ${pad(d)}/${pad(m)}/${y}`;
+    }
+
+    function formatTime(dt) { return `${pad(dt.getHours())}:${pad(dt.getMinutes())}`; }
+
+    function newId() {
+      return (window.crypto && crypto.randomUUID) ? crypto.randomUUID()
+        : Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+    }
+
+    function removeDiacritics(s) {
+      return String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/gi, "d");
+    }
+
+    function normTime(t) {
+      const m = String(t || "").trim().match(/^(\d{1,2})\s*[:hH]\s*(\d{2})/);
+      if (!m) return null;
+      const h = +m[1], mi = +m[2];
+      if (h > 23 || mi > 59) return null;
+      return `${pad(h)}:${pad(mi)}`;
+    }
+
+    /* ================= TRẠNG THÁI ================= */
+    let shiftCodes = safeJsonParse(store.get(STORAGE_KEYS.SHIFT_CODES), null) || { ...DEFAULT_CODES };
+    let shifts = safeJsonParse(store.get(STORAGE_KEYS.SHIFTS), []);
+    if (!Array.isArray(shifts)) shifts = [];
+    shifts = shifts.filter(s => s && isValidDateStr(s.date) && isValidTimeStr(s.start) && isValidTimeStr(s.end))
+                   .map(s => ({ ...s, id: s.id != null ? String(s.id) : newId() }));
+
     let compressedBase64 = null;
-    let alarmInterval = null;
-    let audioCtx = null;
 
+    /* ================= KHỞI TẠO ================= */
     function init() {
-      const savedKey = localStorage.getItem(STORAGE_KEYS.API_KEY) || "";
-      document.getElementById("apiKeyInput").value = savedKey;
-      updateKeyBadge(savedKey);
+      setupAppleIcon();
 
-      const savedName = localStorage.getItem(STORAGE_KEYS.STAFF_NAME) || "";
-      document.getElementById("staffNameInput").value = savedName;
-      document.getElementById("staffNameInput").addEventListener("input", (e) => {
-        localStorage.setItem(STORAGE_KEYS.STAFF_NAME, e.target.value.trim());
+      if (CONFIG.PROXY_URL) {
+        $("apiKeyCard").style.display = "none";
+      } else {
+        // Key dùng chung cũ có thể còn nằm trong trình duyệt đồng nghiệp: xóa 1 lần duy nhất
+        if (!store.get(STORAGE_KEYS.KEY_RESET)) {
+          store.remove(STORAGE_KEYS.API_KEY);
+          store.set(STORAGE_KEYS.KEY_RESET, "1");
+        }
+        const key = (store.get(STORAGE_KEYS.API_KEY) || "").trim();
+        $("apiKeyInput").value = key;
+        updateKeyBadge(key);
+      }
+
+      $("modelInput").value = store.get(STORAGE_KEYS.MODEL) || CONFIG.DEFAULT_MODEL;
+      $("modelInput").addEventListener("change", e => {
+        const v = e.target.value.trim() || CONFIG.DEFAULT_MODEL;
+        e.target.value = v;
+        store.set(STORAGE_KEYS.MODEL, v);
+      });
+
+      $("staffNameInput").value = store.get(STORAGE_KEYS.STAFF_NAME) || "";
+      $("staffNameInput").addEventListener("input", e => store.set(STORAGE_KEYS.STAFF_NAME, e.target.value.trim()));
+
+      $("toggleKeyBtn").addEventListener("click", toggleKeyVisibility);
+      $("saveKeyBtn").addEventListener("click", saveApiKey);
+      $("addToCalBtn").addEventListener("click", () => exportICS(true));
+      $("downloadIcsBtn").addEventListener("click", () => exportICS(false));
+      $("scheduleImageInput").addEventListener("change", handleImageSelect);
+      $("analyzeBtn").addEventListener("click", analyzeSchedule);
+      $("resetCodesBtn").addEventListener("click", resetDefaultCodes);
+      $("addCodeBtn").addEventListener("click", addShiftCode);
+      $("newCodeKey").addEventListener("keydown", e => { if (e.key === "Enter") addShiftCode(); });
+      $("addShiftBtn").addEventListener("click", addManualShift);
+      $("clearPastBtn").addEventListener("click", clearPastShifts);
+      $("clearAllBtn").addEventListener("click", clearAllShifts);
+
+      $("shiftsContainer").addEventListener("change", e => {
+        const el = e.target.closest("[data-field]");
+        if (el) updateShift(el.dataset.id, el.dataset.field, el.value);
+      });
+      $("shiftsContainer").addEventListener("click", e => {
+        const btn = e.target.closest("[data-del]");
+        if (btn) removeShift(btn.dataset.del);
+      });
+
+      document.addEventListener("visibilitychange", () => {
+        if (!document.hidden) refreshShiftsIfIdle();
       });
 
       renderShiftCodes();
       renderShifts();
-      setInterval(tickClock, 1000);
-      tickClock();
+      setInterval(refreshShiftsIfIdle, 60000);
     }
 
+    function setupAppleIcon() {
+      try {
+        const c = document.createElement("canvas");
+        c.width = c.height = 180;
+        const x = c.getContext("2d");
+        x.fillStyle = "#0f766e"; x.fillRect(0, 0, 180, 180);
+        x.font = "100px sans-serif"; x.textAlign = "center"; x.textBaseline = "middle";
+        x.fillText("⏰", 90, 98);
+        const l = document.createElement("link");
+        l.rel = "apple-touch-icon";
+        l.href = c.toDataURL("image/png");
+        document.head.appendChild(l);
+      } catch (e) {}
+    }
+
+    /* ================= API KEY ================= */
     function updateKeyBadge(key) {
-      const badge = document.getElementById("keyStatusBadge");
-      if (key && key.trim().length > 10) {
-        badge.textContent = "Đã lưu Key";
-        badge.className = "badge badge-ok";
-      } else {
-        badge.textContent = "Chưa lưu Key";
-        badge.className = "badge badge-warn";
-      }
+      const badge = $("keyStatusBadge");
+      if (key && key.trim().length > 5) { badge.textContent = "Đã lưu Key"; badge.className = "badge badge-ok"; }
+      else { badge.textContent = "Chưa lưu Key"; badge.className = "badge badge-warn"; }
     }
 
     function toggleKeyVisibility() {
-      const input = document.getElementById("apiKeyInput");
-      input.type = input.type === "password" ? "text" : "password";
+      const input = $("apiKeyInput");
+      const hidden = input.type === "password";
+      input.type = hidden ? "text" : "password";
+      $("toggleKeyBtn").textContent = hidden ? "Ẩn" : "Hiện";
     }
 
     function saveApiKey() {
-      const val = document.getElementById("apiKeyInput").value.trim();
-      localStorage.setItem(STORAGE_KEYS.API_KEY, val);
+      const val = $("apiKeyInput").value.trim();
+      $("apiKeyInput").value = val;
+      if (val) store.set(STORAGE_KEYS.API_KEY, val);
+      else store.remove(STORAGE_KEYS.API_KEY);
       updateKeyBadge(val);
-      showStatus("Đã lưu Gemini API Key trên trình duyệt của bạn.", "success");
+      showStatus(val ? "Đã lưu API Key trên máy của bạn." : "Đã xóa API Key.", val ? "success" : "info");
     }
 
-    function showStatus(msg, type) {
-      const box = document.getElementById("statusBox");
+    function showStatus(msg, type, id = "statusBox") {
+      const box = $(id);
       box.textContent = msg;
-      box.className = "status-msg " + (type === "error" ? "status-error" : "status-success");
+      box.className = "status-msg " + (type === "error" ? "status-error" : type === "info" ? "status-info" : "status-success");
       box.style.display = "block";
     }
 
+    /* ================= MÃ CA ================= */
     function renderShiftCodes() {
-      const container = document.getElementById("shiftCodesList");
+      const container = $("shiftCodesList");
       container.innerHTML = "";
       Object.entries(shiftCodes).forEach(([code, times]) => {
         const chip = document.createElement("span");
         chip.className = "code-chip";
-        chip.innerHTML = `<strong>${code}</strong>: ${times.start}–${times.end} <button onclick="deleteShiftCode('${code}')" title="Xóa">×</button>`;
+        const strong = document.createElement("strong");
+        strong.textContent = code;
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.title = "Xóa";
+        delBtn.setAttribute("aria-label", "Xóa mã " + code);
+        delBtn.textContent = "×";
+        delBtn.addEventListener("click", () => { delete shiftCodes[code]; renderShiftCodes(); });
+        chip.append(strong, document.createTextNode(`: ${times.start}–${times.end} `), delBtn);
         container.appendChild(chip);
       });
-      localStorage.setItem(STORAGE_KEYS.SHIFT_CODES, JSON.stringify(shiftCodes));
+      store.set(STORAGE_KEYS.SHIFT_CODES, JSON.stringify(shiftCodes));
     }
 
     function addShiftCode() {
-      const key = document.getElementById("newCodeKey").value.trim().toUpperCase();
-      const start = document.getElementById("newCodeStart").value;
-      const end = document.getElementById("newCodeEnd").value;
-      if (!key || !start || !end) return;
+      const key = $("newCodeKey").value.trim().toUpperCase();
+      const start = $("newCodeStart").value;
+      const end = $("newCodeEnd").value;
+      if (!key || !isValidTimeStr(start) || !isValidTimeStr(end)) return;
       shiftCodes[key] = { start, end };
-      document.getElementById("newCodeKey").value = "";
+      $("newCodeKey").value = "";
       renderShiftCodes();
     }
 
-    function deleteShiftCode(code) {
-      delete shiftCodes[code];
+    function resetDefaultCodes() {
+      shiftCodes = { ...DEFAULT_CODES };
       renderShiftCodes();
+      showStatus("Đã khôi phục bảng quy ước khung giờ mặc định.", "success");
     }
 
-    function handleImageSelect(event) {
+    /* ================= XỬ LÝ ẢNH ================= */
+    async function handleImageSelect(event) {
       const file = event.target.files[0];
+      compressedBase64 = null;
+      $("imagePreview").style.display = "none";
       if (!file) return;
-      const reader = new FileReader();
-      reader.onload = function(e) {
-        const img = new Image();
-        img.onload = function() {
-          const maxW = 1400;
-          let w = img.width;
-          let h = img.height;
-          if (w > maxW) {
-            h = Math.round((h * maxW) / w);
-            w = maxW;
-          }
-          const canvas = document.createElement("canvas");
-          canvas.width = w;
-          canvas.height = h;
-          const ctx = canvas.getContext("2d");
-          ctx.drawImage(img, 0, 0, w, h);
-          const dataUrl = canvas.toDataURL("image/jpeg", 0.85);
-          compressedBase64 = dataUrl.split(",")[1];
 
-          const preview = document.getElementById("imagePreview");
-          preview.src = dataUrl;
-          preview.style.display = "block";
-        };
-        img.src = e.target.result;
-      };
-      reader.readAsDataURL(file);
+      let objUrl = null;
+      try {
+        objUrl = URL.createObjectURL(file);
+        const img = await new Promise((resolve, reject) => {
+          const i = new Image();
+          i.onload = () => resolve(i);
+          i.onerror = () => reject(new Error("decode"));
+          i.src = objUrl;
+        });
+        const scale = Math.min(1, CONFIG.MAX_IMAGE_SIDE / Math.max(img.naturalWidth, img.naturalHeight));
+        const w = Math.round(img.naturalWidth * scale);
+        const h = Math.round(img.naturalHeight * scale);
+        const canvas = document.createElement("canvas");
+        canvas.width = w; canvas.height = h;
+        const ctx = canvas.getContext("2d");
+        ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, w, h);
+        ctx.drawImage(img, 0, 0, w, h);
+        const dataUrl = canvas.toDataURL("image/jpeg", 0.9);
+        compressedBase64 = dataUrl.split(",")[1];
+        const preview = $("imagePreview");
+        preview.src = dataUrl;
+        preview.style.display = "block";
+      } catch (e) {
+        const heic = /hei[cf]/i.test(file.type + file.name);
+        showStatus(heic
+          ? "Định dạng ảnh HEIC chưa đọc được. Trên iPhone vào Cài đặt → Camera → Định dạng → chọn \"Tương thích nhất\", hoặc chụp màn hình bảng lịch rồi tải ảnh đó lên."
+          : "Không thể đọc file ảnh này. Vui lòng chọn ảnh JPG/PNG hợp lệ.", "error");
+      } finally {
+        if (objUrl) URL.revokeObjectURL(objUrl);
+      }
+    }
+
+    /* ================= CHUẨN HÓA DỮ LIỆU AI ================= */
+    function normalizeShifts(rawList) {
+      const byDate = {};
+      const seen = new Set();
+      let dropped = 0;
+
+      rawList.forEach(item => {
+        if (!item || !isValidDateStr(item.date)) { dropped++; return; }
+        const start = normTime(item.start);
+        const end = normTime(item.end);
+        if (!start || !end) { dropped++; return; }
+
+        const sessionRaw = removeDiacritics(item.session).toUpperCase();
+        const session = sessionRaw.includes("SANG") ? "SANG" : sessionRaw.includes("CHIEU") ? "CHIEU" : "";
+        const room = String(item.room || "").trim();
+        const shiftName = String(item.shiftName || "").trim() || room || "Ca làm";
+
+        const dedupeKey = [item.date, session, room, start, end].join("|");
+        if (seen.has(dedupeKey)) return;
+        seen.add(dedupeKey);
+
+        (byDate[item.date] = byDate[item.date] || []).push({ session, shiftName, start, end });
+      });
+
+      const result = [];
+      Object.keys(byDate).sort().forEach(date => {
+        const items = byDate[date];
+        const start = items.map(x => x.start).sort()[0];
+        const end = items.map(x => x.end).sort().slice(-1)[0];
+        const hasMorning = items.some(x => x.session === "SANG");
+        const hasAfternoon = items.some(x => x.session === "CHIEU");
+        const full = hasMorning && hasAfternoon;
+        const names = [...new Set(items.map(x => x.shiftName))].join(" + ");
+        result.push({
+          id: newId(),
+          date,
+          shiftName: full ? `${names} (Cả ngày: nhắc đầu sáng & cuối chiều)` : names,
+          start,
+          end,
+          fullDayRule: full
+        });
+      });
+      return { list: result, dropped };
+    }
+
+    function extractJsonArray(rawText) {
+      const cleaned = String(rawText || "").replace(/```json|```/gi, "").trim();
+      let val;
+      try { val = JSON.parse(cleaned); }
+      catch (e) {
+        const match = cleaned.match(/\[[\s\S]*\]/);
+        if (!match) throw new Error("AI trả về dữ liệu không đúng định dạng JSON.");
+        val = JSON.parse(match[0]);
+      }
+      if (Array.isArray(val)) return val;
+      if (val && typeof val === "object") {
+        const arr = Object.values(val).find(Array.isArray);
+        if (arr) return arr;
+      }
+      throw new Error("AI trả về dữ liệu không đúng định dạng JSON.");
+    }
+
+    /* ================= GỌI AI ================= */
+    function friendlyApiError(status, msg) {
+      const m = String(msg || "");
+      if (status === 400 && /api key/i.test(m)) return "API Key không hợp lệ. Hãy kiểm tra lại key ở mục 1.";
+      if (status === 401 || status === 403) return "API Key bị từ chối hoặc không có quyền dùng model này. Hãy tạo key mới ở mục 1.";
+      if (status === 404) return "Không tìm thấy model AI. Hãy đổi tên model ở mục Nâng cao.";
+      if (status === 429) return "Đã hết hạn mức gọi AI. Hãy chờ ít phút rồi thử lại.";
+      if (status >= 500) return "Máy chủ AI đang quá tải. Hãy thử lại sau ít phút.";
+      return m || `HTTP ${status}`;
+    }
+
+    async function callGemini(body, model, apiKey) {
+      const url = CONFIG.PROXY_URL
+        ? CONFIG.PROXY_URL
+        : `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
+      const headers = { "Content-Type": "application/json" };
+      if (!CONFIG.PROXY_URL) headers["x-goog-api-key"] = apiKey;
+      const payload = CONFIG.PROXY_URL ? { model, ...body } : body;
+
+      let lastErr;
+      for (let attempt = 0; attempt < 2; attempt++) {
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), CONFIG.REQUEST_TIMEOUT_MS);
+        try {
+          const response = await fetch(url, {
+            method: "POST",
+            headers,
+            signal: controller.signal,
+            body: JSON.stringify(payload)
+          });
+          const data = await response.json().catch(() => ({}));
+          if (response.ok) return data;
+          const err = new Error(friendlyApiError(response.status, data?.error?.message));
+          err.retryable = response.status === 429 || response.status >= 500;
+          throw err;
+        } catch (e) {
+          if (e.name === "AbortError") e = new Error("Quá thời gian chờ. Hãy kiểm tra mạng và thử lại.");
+          lastErr = e;
+          if (!e.retryable || attempt === 1) break;
+          await new Promise(r => setTimeout(r, 2500));
+        } finally {
+          clearTimeout(timeoutId);
+        }
+      }
+      throw lastErr;
     }
 
     async function analyzeSchedule() {
-      const apiKey = document.getElementById("apiKeyInput").value.trim();
-      const staffName = document.getElementById("staffNameInput").value.trim();
+      const apiKey = ($("apiKeyInput").value || "").trim();
+      const staffName = $("staffNameInput").value.trim();
+      const model = ($("modelInput").value || "").trim() || CONFIG.DEFAULT_MODEL;
 
-      if (!apiKey) {
-        showStatus("Vui lòng nhập và lưu Gemini API Key ở mục 1 trước khi quét ảnh.", "error");
-        document.getElementById("apiKeyInput").focus();
+      if (!CONFIG.PROXY_URL && apiKey.length < 6) {
+        showStatus("Bạn chưa nhập API Key. Hãy dán key vào mục 1 rồi bấm Lưu Key.", "error");
+        $("apiKeyInput").focus();
         return;
       }
       if (!staffName) {
-        showStatus("Vui lòng nhập tên của bạn trên bảng phân ca.", "error");
-        document.getElementById("staffNameInput").focus();
+        showStatus("Vui lòng nhập tên của bạn trên bảng phân ca (ví dụ: BS LONG, BS NHI...).", "error");
+        $("staffNameInput").focus();
         return;
       }
       if (!compressedBase64) {
@@ -483,311 +650,313 @@
         return;
       }
 
-      const btn = document.getElementById("analyzeBtn");
+      const btn = $("analyzeBtn");
       btn.disabled = true;
-      btn.textContent = "Đang đọc ảnh lịch làm việc...";
-      document.getElementById("statusBox").style.display = "none";
+      btn.textContent = "Đang đọc bảng lịch & đối chiếu chú thích...";
+      $("statusBox").style.display = "none";
 
-      const todayStr = new Date().toISOString().slice(0, 10);
-      const codesDescription = Object.entries(shiftCodes)
-        .map(([k, v]) => `${k}: ${v.start} đến ${v.end}`)
-        .join("; ");
+      const todayStr = localDateStr();
+      const codesDescription = Object.entries(shiftCodes).map(([k, v]) => `${k}: ${v.start} đến ${v.end}`).join("; ");
 
-      const prompt = `Bạn là trợ lý trích xuất lịch làm việc từ hình ảnh bảng phân ca.
-Ngày hôm nay của hệ thống là ${todayStr}.
-Hãy tìm chính xác dòng hoặc cột của nhân viên tên "${staffName}" trong ảnh.
-Bảng quy ước mã ca hiện có: ${codesDescription}.
-Nếu ô lịch của nhân viên ghi giờ trực tiếp (ví dụ 7h30-16h30 hoặc 08:00-17:00), hãy lấy đúng giờ đó. Nếu ghi mã ca, hãy quy đổi theo bảng quy ước (hoặc chú thích trên ảnh nếu có). Bỏ qua các ngày nghỉ (OFF, N, P, trống).
-Nếu ảnh chỉ ghi thứ (Thứ 2..CN) mà không ghi năm, hãy suy ra ngày chính xác (YYYY-MM-DD) gần nhất với tuần hiện tại quanh ${todayStr}.
+      const prompt = `Bạn là trợ lý đọc bảng phân công lịch làm việc bệnh viện/phòng khám từ hình ảnh.
+Ngày hiện tại của hệ thống là ${todayStr}.
+Hãy tìm tất cả các ô có tên nhân viên khớp hoặc gần đúng với "${staffName}" (không phân biệt hoa thường, dấu hoặc khoảng trắng như "BS LONG" / "Bs Long").
+Quy tắc bắt buộc khi đọc bảng:
+1. BỎ QUA HOÀN TOÀN các dòng/ô thuộc mục "OFF" (nghỉ). Chỉ lấy các phòng khám/vị trí làm việc thực tế (pk1..pk15A, PK4..PK13A, Hỗ trợ...).
+2. Mỗi ngày có 2 cột SÁNG và CHIỀU. Hãy đọc đúng ngày ở tiêu đề cột (ví dụ 15/12/2026 -> 2026-12-15).
+3. Đối chiếu MÀU NỀN của ô nhân viên với bảng CHÚ THÍCH bên phải để lấy đúng giờ bắt đầu và kết thúc (ví dụ: hồng 07:15-16:15, vàng 07:30-16:30, xám/xanh ngọc 07:30-16:30, cam 07:30-17:00, trắng 08:00-17:00, đỏ 08:00-17:15, xanh lá 08:15-17:15, xanh dương 08:30-18:00, xanh cyan 08:30-17:30, nâu 09:00-18:00).
+4. Bảng quy ước bổ sung: ${codesDescription}.
+5. Nếu nhân viên có lịch cả SÁNG và CHIỀU cùng một ngày, liệt kê đầy đủ từng ô với session là "SÁNG" hoặc "CHIỀU".
+6. Nếu không thấy tên nhân viên ở đâu cả, trả về mảng rỗng [].
+7. Nếu tiêu đề cột không ghi năm, hãy chọn năm sao cho ngày gần nhất với ngày hiện tại (chú ý tuần giáp ranh 31/12 và 01/01).
 
 Chỉ trả về JSON thuần theo đúng cấu trúc mảng sau, không giải thích thêm:
 [
-  { "date": "YYYY-MM-DD", "shiftName": "Tên/Mã ca", "start": "HH:MM", "end": "HH:MM" }
+  { "date": "YYYY-MM-DD", "session": "SÁNG hoặc CHIỀU", "room": "Tên phòng/mục", "shiftName": "Tên phòng/ca", "start": "HH:MM", "end": "HH:MM" }
 ]`;
 
-      try {
-        const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(apiKey)}`;
-        const response = await fetch(url, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            contents: [{
-              parts: [
-                { text: prompt },
-                { inline_data: { mime_type: "image/jpeg", data: compressedBase64 } }
-              ]
-            }],
-            generationConfig: {
-              temperature: 0.1,
-              response_mime_type: "application/json"
+      const body = {
+        contents: [{
+          role: "user",
+          parts: [
+            { text: prompt },
+            { inlineData: { mimeType: "image/jpeg", data: compressedBase64 } }
+          ]
+        }],
+        generationConfig: {
+          temperature: 0.1,
+          responseMimeType: "application/json",
+          responseSchema: {
+            type: "ARRAY",
+            items: {
+              type: "OBJECT",
+              properties: {
+                date: { type: "STRING" },
+                session: { type: "STRING" },
+                room: { type: "STRING" },
+                shiftName: { type: "STRING" },
+                start: { type: "STRING" },
+                end: { type: "STRING" }
+              },
+              required: ["date", "start", "end"]
             }
-          })
-        });
+          }
+        }
+      };
 
-        const data = await response.json();
-        if (!response.ok) {
-          const errDetail = data?.error?.message || `HTTP ${response.status}`;
-          throw new Error(errDetail);
+      try {
+        const data = await callGemini(body, model, apiKey);
+        if (!CONFIG.PROXY_URL && apiKey && apiKey !== (store.get(STORAGE_KEYS.API_KEY) || "")) {
+          store.set(STORAGE_KEYS.API_KEY, apiKey);
+          updateKeyBadge(apiKey);
+        }
+        const cand = data?.candidates?.[0];
+        if (!cand) {
+          const reason = data?.promptFeedback?.blockReason;
+          throw new Error(reason ? `AI từ chối xử lý ảnh (${reason}).` : "AI không trả về kết quả. Hãy thử lại với ảnh rõ hơn.");
+        }
+        const rawText = (cand.content?.parts || [])
+          .filter(p => !p.thought && typeof p.text === "string").map(p => p.text).join("") || "[]";
+        const parsed = extractJsonArray(rawText);
+
+        if (parsed.length === 0) {
+          showStatus(`Không tìm thấy lịch làm việc cho "${staffName}" trong ảnh (đã bỏ qua ngày OFF). Hãy kiểm tra lại tên hoặc thêm ca thủ công.`, "error");
+          return;
         }
 
-        const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || "[]";
-        const cleaned = rawText.replace(/```json|```/g, "").trim();
-        const parsed = JSON.parse(cleaned);
-
-        if (!Array.isArray(parsed) || parsed.length === 0) {
-          showStatus(`Không tìm thấy ca làm việc nào cho "${staffName}" trong ảnh. Hãy kiểm tra lại tên hoặc thêm ca thủ công bên dưới.`, "error");
-        } else {
-          shifts = parsed.map((item, idx) => ({
-            id: Date.now() + idx,
-            date: item.date || todayStr,
-            shiftName: item.shiftName || "Ca làm",
-            start: item.start || "07:30",
-            end: item.end || "16:30"
-          }));
-          saveShifts();
-          renderShifts();
-          showStatus(`Đã nhận diện thành công ${shifts.length} ca làm việc cho "${staffName}"!`, "success");
+        const { list, dropped } = normalizeShifts(parsed);
+        if (list.length === 0) {
+          showStatus("Đã nhận ra lịch nhưng không đọc được ngày/giờ hợp lệ. Hãy chụp lại rõ hơn hoặc thêm ca thủ công.", "error");
+          return;
         }
+
+        const newDates = new Set(list.map(s => s.date));
+        const kept = shifts.filter(s => !newDates.has(s.date));
+        shifts = kept.concat(list);
+        saveShifts();
+        renderShifts();
+
+        const farDays = list.filter(s => {
+          const [y, m, d] = s.date.split("-").map(Number);
+          return Math.abs(new Date(y, m - 1, d) - new Date()) > 45 * 86400000;
+        }).length;
+        let msg = `Đã nhận diện ${list.length} ngày làm việc cho "${staffName}".`;
+        if (kept.length) msg += `\nGiữ lại ${kept.length} ca khác đã có sẵn.`;
+        if (dropped) msg += `\n${dropped} ô không đọc được ngày/giờ nên bị bỏ qua, hãy thêm thủ công nếu cần.`;
+        if (farDays) msg += `\nCảnh báo: ${farDays} ngày cách hôm nay hơn 45 ngày, có thể AI đọc sai ngày/năm. Hãy kiểm tra kỹ.`;
+        msg += "\nHãy kiểm tra lại giờ ở mục 4 rồi bấm Thêm vào lịch điện thoại ở mục 3.";
+        showStatus(msg, "success");
       } catch (err) {
-        showStatus("Lỗi kết nối AI: " + err.message, "error");
+        showStatus("Lỗi: " + (err.message || err), "error");
       } finally {
         btn.disabled = false;
-        btn.textContent = "Quét lịch & Tạo báo thức tự động";
+        btn.textContent = "Quét lịch & Tạo mốc chấm công";
       }
     }
 
+    /* ================= DANH SÁCH CA ================= */
     function saveShifts() {
       shifts.sort((a, b) => (a.date + a.start).localeCompare(b.date + b.start));
-      localStorage.setItem(STORAGE_KEYS.SHIFTS, JSON.stringify(shifts));
+      store.set(STORAGE_KEYS.SHIFTS, JSON.stringify(shifts));
     }
 
     function computeAlarmsForShift(shift) {
+      if (!isValidDateStr(shift.date) || !isValidTimeStr(shift.start) || !isValidTimeStr(shift.end)) return [];
       const [y, m, d] = shift.date.split("-").map(Number);
       const [sh, sm] = shift.start.split(":").map(Number);
       const [eh, em] = shift.end.split(":").map(Number);
-
       const startDt = new Date(y, m - 1, d, sh, sm, 0);
-      let endDt = new Date(y, m - 1, d, eh, em, 0);
-      if (endDt <= startDt) {
-        endDt.setDate(endDt.getDate() + 1); // hỗ trợ ca qua đêm
-      }
+      const endDt = new Date(y, m - 1, d, eh, em, 0);
+      if (isNaN(startDt.getTime()) || isNaN(endDt.getTime())) return [];
+      if (endDt <= startDt) endDt.setDate(endDt.getDate() + 1);
 
+      const full = !!shift.fullDayRule;
+      const L = {
+        in10: full ? "Đầu ca sáng (-10p)" : "Vào ca (-10p)",
+        in5: full ? "Đầu ca sáng (-5p)" : "Vào ca (-5p)",
+        out5: full ? "Cuối ca chiều (+5p)" : "Tan ca (+5p)",
+        out10: full ? "Cuối ca chiều (+10p)" : "Tan ca (+10p)"
+      };
+      const key = `${shift.date}_${shift.start.replace(":", "")}_${shift.end.replace(":", "")}`;
+      const mk = (name, type, offsetMin, base) => ({
+        id: `${key}_${name}`, type, label: L[name],
+        time: new Date(base.getTime() + offsetMin * 60000),
+        shift
+      });
       return [
-        { id: `${shift.id}_in10`, type: "in", label: "Vào ca (-10p)", time: new Date(startDt.getTime() - 10 * 60000), shift },
-        { id: `${shift.id}_in5`,  type: "in", label: "Vào ca (-5p)",  time: new Date(startDt.getTime() - 5 * 60000),  shift },
-        { id: `${shift.id}_out5`, type: "out", label: "Tan ca (+5p)",  time: new Date(endDt.getTime() + 5 * 60000),    shift },
-        { id: `${shift.id}_out10`,type: "out", label: "Tan ca (+10p)", time: new Date(endDt.getTime() + 10 * 60000),   shift }
+        mk("in10", "in", -10, startDt),
+        mk("in5", "in", -5, startDt),
+        mk("out5", "out", 5, endDt),
+        mk("out10", "out", 10, endDt)
       ];
     }
 
-    function formatTime(dt) {
-      return dt.toTimeString().slice(0, 5);
-    }
-
     function renderShifts() {
-      const container = document.getElementById("shiftsContainer");
+      const container = $("shiftsContainer");
       if (shifts.length === 0) {
         container.innerHTML = `<div class="hint" style="text-align:center; padding: 16px 0;">Chưa có ca làm việc nào.</div>`;
         return;
       }
       const now = new Date();
-      container.innerHTML = "";
-      shifts.forEach((shift, index) => {
+      container.innerHTML = shifts.map(shift => {
         const alarms = computeAlarmsForShift(shift);
-        const div = document.createElement("div");
-        div.className = "shift-item";
-        div.innerHTML = `
-          <div class="shift-header">
-            <div class="row" style="gap: 6px; flex: 1;">
-              <input type="date" value="${shift.date}" onchange="updateShift(${index}, 'date', this.value)" style="max-width: 145px; padding: 6px 8px; font-size: 0.85rem;" />
-              <input type="time" value="${shift.start}" onchange="updateShift(${index}, 'start', this.value)" style="max-width: 105px; padding: 6px 8px; font-size: 0.85rem;" />
-              <span>→</span>
-              <input type="time" value="${shift.end}" onchange="updateShift(${index}, 'end', this.value)" style="max-width: 105px; padding: 6px 8px; font-size: 0.85rem;" />
+        const isPast = alarms.length > 0 && alarms.every(a => a.time < now);
+        const id = escapeHtml(shift.id);
+        return `
+          <div class="shift-item ${isPast ? "past" : ""}">
+            <div class="shift-header">
+              <div class="shift-edit">
+                <input type="date" value="${escapeHtml(shift.date)}" data-id="${id}" data-field="date" aria-label="Ngày" />
+                <input type="time" value="${escapeHtml(shift.start)}" data-id="${id}" data-field="start" aria-label="Giờ vào" />
+                <span class="arrow">→</span>
+                <input type="time" value="${escapeHtml(shift.end)}" data-id="${id}" data-field="end" aria-label="Giờ ra" />
+              </div>
+              <button type="button" class="btn btn-danger btn-sm" data-del="${id}">Xóa</button>
             </div>
-            <button class="btn btn-danger btn-sm" onclick="removeShift(${index})">Xóa</button>
-          </div>
-          <div style="font-size: 0.82rem; color: #475569; margin-bottom: 6px;">Ca: <strong>${shift.shiftName}</strong></div>
-          <div class="alarm-tags">
-            ${alarms.map(a => `
-              <span class="alarm-tag ${a.type} ${a.time < now ? 'passed' : ''}">
-                ${a.label}: <strong>${formatTime(a.time)}</strong>
-              </span>
-            `).join("")}
-          </div>
-        `;
-        container.appendChild(div);
-      });
+            <div class="shift-name">${escapeHtml(formatDateVN(shift.date))} • <strong>${escapeHtml(shift.shiftName)}</strong></div>
+            <div class="alarm-tags">
+              ${alarms.map(a => `<span class="alarm-tag ${a.type} ${a.time < now ? "passed" : ""}">${escapeHtml(a.label)}: <strong>${formatTime(a.time)}</strong></span>`).join("")}
+            </div>
+          </div>`;
+      }).join("");
     }
 
-    function updateShift(index, field, value) {
-      shifts[index][field] = value;
-      saveShifts();
+    function refreshShiftsIfIdle() {
+      const ae = document.activeElement;
+      if (ae && $("shiftsContainer").contains(ae)) return;
       renderShifts();
-      tickClock();
     }
 
-    function removeShift(index) {
-      shifts.splice(index, 1);
-      saveShifts();
+    function updateShift(id, field, value) {
+      const s = shifts.find(x => String(x.id) === String(id));
+      if (!s) return;
+      if (value) {
+        s[field] = value;
+        saveShifts();
+      }
       renderShifts();
-      tickClock();
+    }
+
+    function removeShift(id) {
+      shifts = shifts.filter(x => String(x.id) !== String(id));
+      saveShifts(); renderShifts();
     }
 
     function addManualShift() {
-      const today = new Date().toISOString().slice(0, 10);
-      shifts.push({ id: Date.now(), date: today, shiftName: "Ca bổ sung", start: "07:30", end: "16:30" });
-      saveShifts();
-      renderShifts();
-      tickClock();
+      shifts.push({ id: newId(), date: localDateStr(), shiftName: "Ca bổ sung", start: "07:30", end: "16:30", fullDayRule: false });
+      saveShifts(); renderShifts();
+    }
+
+    function clearPastShifts() {
+      const now = new Date();
+      const before = shifts.length;
+      shifts = shifts.filter(s => {
+        const al = computeAlarmsForShift(s);
+        return !(al.length && al.every(a => a.time < now));
+      });
+      saveShifts(); renderShifts();
+      showStatus(`Đã xóa ${before - shifts.length} ca đã qua.`, "info", "toolStatus");
     }
 
     function clearAllShifts() {
       if (!confirm("Xóa toàn bộ danh sách ca hiện tại?")) return;
       shifts = [];
-      saveShifts();
-      renderShifts();
-      tickClock();
+      saveShifts(); renderShifts();
     }
 
-    function tickClock() {
+    /* ================= XUẤT FILE LỊCH (.ics) ================= */
+    function toICSUTC(dt) {
+      return `${dt.getUTCFullYear()}${pad(dt.getUTCMonth() + 1)}${pad(dt.getUTCDate())}T${pad(dt.getUTCHours())}${pad(dt.getUTCMinutes())}${pad(dt.getUTCSeconds())}Z`;
+    }
+
+    function escapeICS(str) {
+      return String(str == null ? "" : str)
+        .replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,")
+        .replace(/\r?\n/g, "\\n");
+    }
+
+    function foldLine(line) {
+      const enc = new TextEncoder();
+      if (enc.encode(line).length <= 75) return line;
+      const out = [];
+      let cur = "", bytes = 0;
+      for (const ch of line) {
+        const b = enc.encode(ch).length;
+        if (bytes + b > 75) { out.push(cur); cur = " " + ch; bytes = 1 + b; }
+        else { cur += ch; bytes += b; }
+      }
+      out.push(cur);
+      return out.join("\r\n");
+    }
+
+    function buildICS(onlyFuture) {
       const now = new Date();
-      let allAlarms = [];
-      shifts.forEach(s => { allAlarms = allAlarms.concat(computeAlarmsForShift(s)); });
-      allAlarms.sort((a, b) => a.time - b.time);
-
-      // Kiểm tra kích hoạt chuông trong vòng 3 giây quanh mốc hẹn
-      allAlarms.forEach(a => {
-        const diff = now - a.time;
-        if (diff >= 0 && diff <= 3000 && !triggeredAlarms[a.id]) {
-          triggeredAlarms[a.id] = true;
-          localStorage.setItem(STORAGE_KEYS.TRIGGERED, JSON.stringify(triggeredAlarms));
-          triggerAlarm(`${a.label} (${formatTime(a.time)}) - Ca ${a.shift.shiftName}`);
-        }
-      });
-
-      const next = allAlarms.find(a => a.time > now);
-      const labelEl = document.getElementById("nextAlarmLabel");
-      const timerEl = document.getElementById("countdownTimer");
-      const subEl = document.getElementById("nextAlarmSub");
-
-      if (!next) {
-        labelEl.textContent = "Không có mốc chấm công sắp tới";
-        timerEl.textContent = "--:--:--";
-        subEl.textContent = "Hãy cập nhật ảnh lịch tuần mới khi có lịch";
-        return;
-      }
-
-      const diffSec = Math.max(0, Math.floor((next.time - now) / 1000));
-      const h = String(Math.floor(diffSec / 3600)).padStart(2, "0");
-      const m = String(Math.floor((diffSec % 3600) / 60)).padStart(2, "0");
-      const s = String(diffSec % 60).padStart(2, "0");
-
-      labelEl.textContent = `Sắp tới: ${next.label} lúc ${formatTime(next.time)}`;
-      timerEl.textContent = `${h}:${m}:${s}`;
-      subEl.textContent = `Ngày ${next.shift.date} • Ca ${next.shift.shiftName} (${next.shift.start} - ${next.shift.end})`;
-    }
-
-    function playBeep() {
-      try {
-        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        if (audioCtx.state === "suspended") audioCtx.resume();
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.type = "sine";
-        osc.frequency.setValueAtTime(880, audioCtx.currentTime);
-        gain.gain.setValueAtTime(0.3, audioCtx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.45);
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        osc.start();
-        osc.stop(audioCtx.currentTime + 0.45);
-      } catch (e) {}
-    }
-
-    function triggerAlarm(text) {
-      document.getElementById("alarmModalText").textContent = text;
-      document.getElementById("alarmModal").style.display = "flex";
-      playBeep();
-      if (alarmInterval) clearInterval(alarmInterval);
-      alarmInterval = setInterval(playBeep, 900);
-
-      if ("Notification" in window && Notification.permission === "granted") {
-        new Notification("Nhắc Chấm Công!", { body: text });
-      }
-    }
-
-    function testAlarm() {
-      triggerAlarm("Kiểm tra chuông nhắc chấm công!");
-    }
-
-    function stopAlarm() {
-      document.getElementById("alarmModal").style.display = "none";
-      if (alarmInterval) {
-        clearInterval(alarmInterval);
-        alarmInterval = null;
-      }
-    }
-
-    function requestNotificationPermission() {
-      if (!("Notification" in window)) {
-        alert("Trình duyệt này không hỗ trợ thông báo đẩy.");
-        return;
-      }
-      Notification.requestPermission().then(perm => {
-        alert(perm === "granted" ? "Đã bật quyền thông báo!" : "Bạn chưa cấp quyền thông báo.");
-      });
-    }
-
-    function toICSDate(dt) {
-      const pad = n => String(n).padStart(2, "0");
-      return `${dt.getFullYear()}${pad(dt.getMonth() + 1)}${pad(dt.getDate())}T${pad(dt.getHours())}${pad(dt.getMinutes())}00`;
-    }
-
-    function exportICS() {
-      if (shifts.length === 0) {
-        alert("Chưa có ca làm việc nào để xuất file lịch.");
-        return;
-      }
-      let lines = [
-        "BEGIN:VCALENDAR",
-        "VERSION:2.0",
-        "PRODID:-//NhacChamCong//VN",
-        "CALSCALE:GREGORIAN"
+      const seq = Math.floor(Date.now() / 60000);
+      const lines = [
+        "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//NhacChamCong//VN",
+        "CALSCALE:GREGORIAN", "METHOD:PUBLISH", "X-WR-CALNAME:Nhắc chấm công"
       ];
-
+      let count = 0;
       shifts.forEach(shift => {
-        const alarms = computeAlarmsForShift(shift);
-        alarms.forEach(a => {
-          const dtStart = toICSDate(a.time);
-          const dtEnd = toICSDate(new Date(a.time.getTime() + 5 * 60000));
+        computeAlarmsForShift(shift).forEach(a => {
+          if (onlyFuture && a.time <= now) return;
+          count++;
           lines.push(
             "BEGIN:VEVENT",
             `UID:${a.id}@nhacchamcong.local`,
-            `DTSTAMP:${toICSDate(new Date())}`,
-            `DTSTART:${dtStart}`,
-            `DTEND:${dtEnd}`,
-            `SUMMARY:Chấm công - ${a.label} (${shift.shiftName})`,
-            `DESCRIPTION:Nhắc chấm công tự động cho ca ${shift.shiftName} (${shift.start} - ${shift.end})`,
-            "BEGIN:VALARM",
-            "TRIGGER:PT0M",
-            "ACTION:DISPLAY",
-            `DESCRIPTION:Chấm công - ${a.label}`,
+            `DTSTAMP:${toICSUTC(now)}`,
+            `SEQUENCE:${seq}`,
+            `DTSTART:${toICSUTC(a.time)}`,
+            `DTEND:${toICSUTC(new Date(a.time.getTime() + 5 * 60000))}`,
+            `SUMMARY:${escapeICS(`⏰ Chấm công - ${a.label} (${shift.shiftName})`)}`,
+            `DESCRIPTION:${escapeICS(`Nhắc chấm công cho ${shift.shiftName} (${shift.start} - ${shift.end})`)}`,
+            "TRANSP:TRANSPARENT",
+            "BEGIN:VALARM", "TRIGGER:-PT0M", "ACTION:DISPLAY",
+            `DESCRIPTION:${escapeICS(`Chấm công - ${a.label}`)}`,
             "END:VALARM",
             "END:VEVENT"
           );
         });
       });
-
       lines.push("END:VCALENDAR");
-      const blob = new Blob([lines.join("\r\n")], { type: "text/calendar;charset=utf-8" });
+      return { text: lines.map(foldLine).join("\r\n") + "\r\n", count };
+    }
+
+    async function exportICS(preferShare) {
+      if (shifts.length === 0) {
+        showStatus("Chưa có ca làm việc nào để xuất file lịch.", "error", "toolStatus");
+        return;
+      }
+      const { text, count } = buildICS($("onlyFutureChk").checked);
+      if (count === 0) {
+        showStatus("Không còn mốc nào sắp tới để xuất. Bỏ chọn \"Chỉ xuất các mốc chưa qua\" nếu muốn xuất cả mốc đã qua.", "error", "toolStatus");
+        return;
+      }
+      const fileName = "lich-nhac-cham-cong.ics";
+
+      if (preferShare && navigator.canShare && window.File) {
+        try {
+          const file = new File([text], fileName, { type: "text/calendar" });
+          if (navigator.canShare({ files: [file] })) {
+            await navigator.share({ files: [file], title: "Lịch nhắc chấm công" });
+            showStatus(`Đã chuẩn bị ${count} mốc nhắc. Hãy chọn ứng dụng Lịch để thêm.`, "success", "toolStatus");
+            return;
+          }
+        } catch (e) {
+          if (e && e.name === "AbortError") return;
+        }
+      }
+
+      const blob = new Blob([text], { type: "text/calendar;charset=utf-8" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = "lich-nhac-cham-cong.ics";
+      a.download = fileName;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
-      URL.revokeObjectURL(url);
+      setTimeout(() => URL.revokeObjectURL(url), 30000);
+      showStatus(`Đã tạo file với ${count} mốc nhắc. Hãy mở file vừa tải để thêm vào Lịch.`, "success", "toolStatus");
     }
 
     init();
